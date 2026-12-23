@@ -1,0 +1,737 @@
+{
+  "metadata": {
+    "dataset_title": "District-wise total number of persons employed in Mining and quarrying by sector and type of establishment in Maharashtra",
+    "table_number": "4.5",
+    "source_report": "Sixth Economic Census – Maharashtra State",
+    "census": "Sixth Economic Census 2013",
+    "reference_year": 2013,
+    "fieldwork_period": "October 2013 to April 2014",
+    "publication_date": "October 2016",
+    "publisher": "Directorate of Economics and Statistics, Planning Department, Government of Maharashtra, Mumbai",
+    "printed_page": 141,
+    "pdf_page": 147,
+    "broad_activity_code": "05",
+    "broad_activity": "Mining and quarrying",
+    "unit": "persons employed",
+    "geographical_coverage": "Maharashtra",
+    "district_count": 35,
+    "verification": {
+      "source_checked": "Uploaded screenshot and original PDF page 147",
+      "district_rows_checked": 35,
+      "numeric_columns_per_district": 9,
+      "all_district_values_match_source": true,
+      "all_state_totals_match_source": true,
+      "rural_plus_urban_checks_passed": true,
+      "without_hired_plus_with_hired_equals_total": true,
+      "state_total_combined_persons_employed": 29527
+    },
+    "notes": [
+      "Values are transcribed from Table 4.5; Indian digit-grouping commas have been removed.",
+      "District names and spellings follow the source table.",
+      "The combined columns represent Rural + Urban values as printed in the source."
+    ]
+  },
+  "columns": {
+    "district": "District",
+    "rural": [
+      "Without Hired Workers",
+      "With Atleast One Hired Worker",
+      "Total"
+    ],
+    "urban": [
+      "Without Hired Workers",
+      "With Atleast One Hired Worker",
+      "Total"
+    ],
+    "combined": [
+      "Without Hired Workers",
+      "With Atleast One Hired Worker",
+      "Total"
+    ]
+  },
+  "districts": [
+    {
+      "district_code": "01",
+      "district_name": "Nandurbar",
+      "rural": {
+        "without_hired_workers": 59,
+        "with_at_least_one_hired_worker": 32,
+        "total": 91
+      },
+      "urban": {
+        "without_hired_workers": 6,
+        "with_at_least_one_hired_worker": 12,
+        "total": 18
+      },
+      "combined": {
+        "without_hired_workers": 65,
+        "with_at_least_one_hired_worker": 44,
+        "total": 109
+      }
+    },
+    {
+      "district_code": "02",
+      "district_name": "Dhule",
+      "rural": {
+        "without_hired_workers": 21,
+        "with_at_least_one_hired_worker": 144,
+        "total": 165
+      },
+      "urban": {
+        "without_hired_workers": 14,
+        "with_at_least_one_hired_worker": 14,
+        "total": 28
+      },
+      "combined": {
+        "without_hired_workers": 35,
+        "with_at_least_one_hired_worker": 158,
+        "total": 193
+      }
+    },
+    {
+      "district_code": "03",
+      "district_name": "Jalgaon",
+      "rural": {
+        "without_hired_workers": 127,
+        "with_at_least_one_hired_worker": 170,
+        "total": 297
+      },
+      "urban": {
+        "without_hired_workers": 34,
+        "with_at_least_one_hired_worker": 35,
+        "total": 69
+      },
+      "combined": {
+        "without_hired_workers": 161,
+        "with_at_least_one_hired_worker": 205,
+        "total": 366
+      }
+    },
+    {
+      "district_code": "04",
+      "district_name": "Buldana",
+      "rural": {
+        "without_hired_workers": 319,
+        "with_at_least_one_hired_worker": 805,
+        "total": 1124
+      },
+      "urban": {
+        "without_hired_workers": 82,
+        "with_at_least_one_hired_worker": 137,
+        "total": 219
+      },
+      "combined": {
+        "without_hired_workers": 401,
+        "with_at_least_one_hired_worker": 942,
+        "total": 1343
+      }
+    },
+    {
+      "district_code": "05",
+      "district_name": "Akola",
+      "rural": {
+        "without_hired_workers": 641,
+        "with_at_least_one_hired_worker": 147,
+        "total": 788
+      },
+      "urban": {
+        "without_hired_workers": 89,
+        "with_at_least_one_hired_worker": 97,
+        "total": 186
+      },
+      "combined": {
+        "without_hired_workers": 730,
+        "with_at_least_one_hired_worker": 244,
+        "total": 974
+      }
+    },
+    {
+      "district_code": "06",
+      "district_name": "Washim",
+      "rural": {
+        "without_hired_workers": 11,
+        "with_at_least_one_hired_worker": 80,
+        "total": 91
+      },
+      "urban": {
+        "without_hired_workers": 9,
+        "with_at_least_one_hired_worker": 9,
+        "total": 18
+      },
+      "combined": {
+        "without_hired_workers": 20,
+        "with_at_least_one_hired_worker": 89,
+        "total": 109
+      }
+    },
+    {
+      "district_code": "07",
+      "district_name": "Amravati",
+      "rural": {
+        "without_hired_workers": 144,
+        "with_at_least_one_hired_worker": 73,
+        "total": 217
+      },
+      "urban": {
+        "without_hired_workers": 123,
+        "with_at_least_one_hired_worker": 218,
+        "total": 341
+      },
+      "combined": {
+        "without_hired_workers": 267,
+        "with_at_least_one_hired_worker": 291,
+        "total": 558
+      }
+    },
+    {
+      "district_code": "08",
+      "district_name": "Wardha",
+      "rural": {
+        "without_hired_workers": 20,
+        "with_at_least_one_hired_worker": 46,
+        "total": 66
+      },
+      "urban": {
+        "without_hired_workers": 23,
+        "with_at_least_one_hired_worker": 25,
+        "total": 48
+      },
+      "combined": {
+        "without_hired_workers": 43,
+        "with_at_least_one_hired_worker": 71,
+        "total": 114
+      }
+    },
+    {
+      "district_code": "09",
+      "district_name": "Nagpur",
+      "rural": {
+        "without_hired_workers": 126,
+        "with_at_least_one_hired_worker": 1348,
+        "total": 1474
+      },
+      "urban": {
+        "without_hired_workers": 17,
+        "with_at_least_one_hired_worker": 1345,
+        "total": 1362
+      },
+      "combined": {
+        "without_hired_workers": 143,
+        "with_at_least_one_hired_worker": 2693,
+        "total": 2836
+      }
+    },
+    {
+      "district_code": "10",
+      "district_name": "Bhandara",
+      "rural": {
+        "without_hired_workers": 21,
+        "with_at_least_one_hired_worker": 79,
+        "total": 100
+      },
+      "urban": {
+        "without_hired_workers": 18,
+        "with_at_least_one_hired_worker": 6,
+        "total": 24
+      },
+      "combined": {
+        "without_hired_workers": 39,
+        "with_at_least_one_hired_worker": 85,
+        "total": 124
+      }
+    },
+    {
+      "district_code": "11",
+      "district_name": "Gondiya",
+      "rural": {
+        "without_hired_workers": 40,
+        "with_at_least_one_hired_worker": 10,
+        "total": 50
+      },
+      "urban": {
+        "without_hired_workers": 2,
+        "with_at_least_one_hired_worker": 2,
+        "total": 4
+      },
+      "combined": {
+        "without_hired_workers": 42,
+        "with_at_least_one_hired_worker": 12,
+        "total": 54
+      }
+    },
+    {
+      "district_code": "12",
+      "district_name": "Gadchiroli",
+      "rural": {
+        "without_hired_workers": 7,
+        "with_at_least_one_hired_worker": 47,
+        "total": 54
+      },
+      "urban": {
+        "without_hired_workers": 0,
+        "with_at_least_one_hired_worker": 4,
+        "total": 4
+      },
+      "combined": {
+        "without_hired_workers": 7,
+        "with_at_least_one_hired_worker": 51,
+        "total": 58
+      }
+    },
+    {
+      "district_code": "13",
+      "district_name": "Chandrapur",
+      "rural": {
+        "without_hired_workers": 70,
+        "with_at_least_one_hired_worker": 316,
+        "total": 386
+      },
+      "urban": {
+        "without_hired_workers": 3,
+        "with_at_least_one_hired_worker": 4759,
+        "total": 4762
+      },
+      "combined": {
+        "without_hired_workers": 73,
+        "with_at_least_one_hired_worker": 5075,
+        "total": 5148
+      }
+    },
+    {
+      "district_code": "14",
+      "district_name": "Yavatmal",
+      "rural": {
+        "without_hired_workers": 98,
+        "with_at_least_one_hired_worker": 2283,
+        "total": 2381
+      },
+      "urban": {
+        "without_hired_workers": 12,
+        "with_at_least_one_hired_worker": 168,
+        "total": 180
+      },
+      "combined": {
+        "without_hired_workers": 110,
+        "with_at_least_one_hired_worker": 2451,
+        "total": 2561
+      }
+    },
+    {
+      "district_code": "15",
+      "district_name": "Nanded",
+      "rural": {
+        "without_hired_workers": 5,
+        "with_at_least_one_hired_worker": 47,
+        "total": 52
+      },
+      "urban": {
+        "without_hired_workers": 26,
+        "with_at_least_one_hired_worker": 19,
+        "total": 45
+      },
+      "combined": {
+        "without_hired_workers": 31,
+        "with_at_least_one_hired_worker": 66,
+        "total": 97
+      }
+    },
+    {
+      "district_code": "16",
+      "district_name": "Hingoli",
+      "rural": {
+        "without_hired_workers": 19,
+        "with_at_least_one_hired_worker": 21,
+        "total": 40
+      },
+      "urban": {
+        "without_hired_workers": 1,
+        "with_at_least_one_hired_worker": 0,
+        "total": 1
+      },
+      "combined": {
+        "without_hired_workers": 20,
+        "with_at_least_one_hired_worker": 21,
+        "total": 41
+      }
+    },
+    {
+      "district_code": "17",
+      "district_name": "Parbhani",
+      "rural": {
+        "without_hired_workers": 71,
+        "with_at_least_one_hired_worker": 117,
+        "total": 188
+      },
+      "urban": {
+        "without_hired_workers": 7,
+        "with_at_least_one_hired_worker": 133,
+        "total": 140
+      },
+      "combined": {
+        "without_hired_workers": 78,
+        "with_at_least_one_hired_worker": 250,
+        "total": 328
+      }
+    },
+    {
+      "district_code": "18",
+      "district_name": "Jalna",
+      "rural": {
+        "without_hired_workers": 257,
+        "with_at_least_one_hired_worker": 354,
+        "total": 611
+      },
+      "urban": {
+        "without_hired_workers": 1,
+        "with_at_least_one_hired_worker": 26,
+        "total": 27
+      },
+      "combined": {
+        "without_hired_workers": 258,
+        "with_at_least_one_hired_worker": 380,
+        "total": 638
+      }
+    },
+    {
+      "district_code": "19",
+      "district_name": "Aurangabad",
+      "rural": {
+        "without_hired_workers": 37,
+        "with_at_least_one_hired_worker": 209,
+        "total": 246
+      },
+      "urban": {
+        "without_hired_workers": 35,
+        "with_at_least_one_hired_worker": 43,
+        "total": 78
+      },
+      "combined": {
+        "without_hired_workers": 72,
+        "with_at_least_one_hired_worker": 252,
+        "total": 324
+      }
+    },
+    {
+      "district_code": "20",
+      "district_name": "Nashik",
+      "rural": {
+        "without_hired_workers": 42,
+        "with_at_least_one_hired_worker": 345,
+        "total": 387
+      },
+      "urban": {
+        "without_hired_workers": 30,
+        "with_at_least_one_hired_worker": 211,
+        "total": 241
+      },
+      "combined": {
+        "without_hired_workers": 72,
+        "with_at_least_one_hired_worker": 556,
+        "total": 628
+      }
+    },
+    {
+      "district_code": "21",
+      "district_name": "Thane",
+      "rural": {
+        "without_hired_workers": 47,
+        "with_at_least_one_hired_worker": 1778,
+        "total": 1825
+      },
+      "urban": {
+        "without_hired_workers": 106,
+        "with_at_least_one_hired_worker": 1751,
+        "total": 1857
+      },
+      "combined": {
+        "without_hired_workers": 153,
+        "with_at_least_one_hired_worker": 3529,
+        "total": 3682
+      }
+    },
+    {
+      "district_code": "22",
+      "district_name": "Mumbai Suburban",
+      "rural": {
+        "without_hired_workers": 0,
+        "with_at_least_one_hired_worker": 0,
+        "total": 0
+      },
+      "urban": {
+        "without_hired_workers": 28,
+        "with_at_least_one_hired_worker": 338,
+        "total": 366
+      },
+      "combined": {
+        "without_hired_workers": 28,
+        "with_at_least_one_hired_worker": 338,
+        "total": 366
+      }
+    },
+    {
+      "district_code": "23",
+      "district_name": "Mumbai",
+      "rural": {
+        "without_hired_workers": 0,
+        "with_at_least_one_hired_worker": 0,
+        "total": 0
+      },
+      "urban": {
+        "without_hired_workers": 8,
+        "with_at_least_one_hired_worker": 166,
+        "total": 174
+      },
+      "combined": {
+        "without_hired_workers": 8,
+        "with_at_least_one_hired_worker": 166,
+        "total": 174
+      }
+    },
+    {
+      "district_code": "24",
+      "district_name": "Raigarh",
+      "rural": {
+        "without_hired_workers": 79,
+        "with_at_least_one_hired_worker": 629,
+        "total": 708
+      },
+      "urban": {
+        "without_hired_workers": 64,
+        "with_at_least_one_hired_worker": 259,
+        "total": 323
+      },
+      "combined": {
+        "without_hired_workers": 143,
+        "with_at_least_one_hired_worker": 888,
+        "total": 1031
+      }
+    },
+    {
+      "district_code": "25",
+      "district_name": "Pune",
+      "rural": {
+        "without_hired_workers": 108,
+        "with_at_least_one_hired_worker": 472,
+        "total": 580
+      },
+      "urban": {
+        "without_hired_workers": 72,
+        "with_at_least_one_hired_worker": 280,
+        "total": 352
+      },
+      "combined": {
+        "without_hired_workers": 180,
+        "with_at_least_one_hired_worker": 752,
+        "total": 932
+      }
+    },
+    {
+      "district_code": "26",
+      "district_name": "Ahmadnagar",
+      "rural": {
+        "without_hired_workers": 120,
+        "with_at_least_one_hired_worker": 782,
+        "total": 902
+      },
+      "urban": {
+        "without_hired_workers": 15,
+        "with_at_least_one_hired_worker": 69,
+        "total": 84
+      },
+      "combined": {
+        "without_hired_workers": 135,
+        "with_at_least_one_hired_worker": 851,
+        "total": 986
+      }
+    },
+    {
+      "district_code": "27",
+      "district_name": "Bid",
+      "rural": {
+        "without_hired_workers": 142,
+        "with_at_least_one_hired_worker": 314,
+        "total": 456
+      },
+      "urban": {
+        "without_hired_workers": 93,
+        "with_at_least_one_hired_worker": 25,
+        "total": 118
+      },
+      "combined": {
+        "without_hired_workers": 235,
+        "with_at_least_one_hired_worker": 339,
+        "total": 574
+      }
+    },
+    {
+      "district_code": "28",
+      "district_name": "Latur",
+      "rural": {
+        "without_hired_workers": 34,
+        "with_at_least_one_hired_worker": 63,
+        "total": 97
+      },
+      "urban": {
+        "without_hired_workers": 6,
+        "with_at_least_one_hired_worker": 2,
+        "total": 8
+      },
+      "combined": {
+        "without_hired_workers": 40,
+        "with_at_least_one_hired_worker": 65,
+        "total": 105
+      }
+    },
+    {
+      "district_code": "29",
+      "district_name": "Osmanabad",
+      "rural": {
+        "without_hired_workers": 149,
+        "with_at_least_one_hired_worker": 427,
+        "total": 576
+      },
+      "urban": {
+        "without_hired_workers": 48,
+        "with_at_least_one_hired_worker": 86,
+        "total": 134
+      },
+      "combined": {
+        "without_hired_workers": 197,
+        "with_at_least_one_hired_worker": 513,
+        "total": 710
+      }
+    },
+    {
+      "district_code": "30",
+      "district_name": "Solapur",
+      "rural": {
+        "without_hired_workers": 17,
+        "with_at_least_one_hired_worker": 80,
+        "total": 97
+      },
+      "urban": {
+        "without_hired_workers": 1,
+        "with_at_least_one_hired_worker": 2,
+        "total": 3
+      },
+      "combined": {
+        "without_hired_workers": 18,
+        "with_at_least_one_hired_worker": 82,
+        "total": 100
+      }
+    },
+    {
+      "district_code": "31",
+      "district_name": "Satara",
+      "rural": {
+        "without_hired_workers": 94,
+        "with_at_least_one_hired_worker": 63,
+        "total": 157
+      },
+      "urban": {
+        "without_hired_workers": 23,
+        "with_at_least_one_hired_worker": 8,
+        "total": 31
+      },
+      "combined": {
+        "without_hired_workers": 117,
+        "with_at_least_one_hired_worker": 71,
+        "total": 188
+      }
+    },
+    {
+      "district_code": "32",
+      "district_name": "Ratnagiri",
+      "rural": {
+        "without_hired_workers": 171,
+        "with_at_least_one_hired_worker": 865,
+        "total": 1036
+      },
+      "urban": {
+        "without_hired_workers": 17,
+        "with_at_least_one_hired_worker": 32,
+        "total": 49
+      },
+      "combined": {
+        "without_hired_workers": 188,
+        "with_at_least_one_hired_worker": 897,
+        "total": 1085
+      }
+    },
+    {
+      "district_code": "33",
+      "district_name": "Sindhudurg",
+      "rural": {
+        "without_hired_workers": 72,
+        "with_at_least_one_hired_worker": 591,
+        "total": 663
+      },
+      "urban": {
+        "without_hired_workers": 11,
+        "with_at_least_one_hired_worker": 22,
+        "total": 33
+      },
+      "combined": {
+        "without_hired_workers": 83,
+        "with_at_least_one_hired_worker": 613,
+        "total": 696
+      }
+    },
+    {
+      "district_code": "34",
+      "district_name": "Kolhapur",
+      "rural": {
+        "without_hired_workers": 452,
+        "with_at_least_one_hired_worker": 1401,
+        "total": 1853
+      },
+      "urban": {
+        "without_hired_workers": 110,
+        "with_at_least_one_hired_worker": 70,
+        "total": 180
+      },
+      "combined": {
+        "without_hired_workers": 562,
+        "with_at_least_one_hired_worker": 1471,
+        "total": 2033
+      }
+    },
+    {
+      "district_code": "35",
+      "district_name": "Sangli",
+      "rural": {
+        "without_hired_workers": 47,
+        "with_at_least_one_hired_worker": 36,
+        "total": 83
+      },
+      "urban": {
+        "without_hired_workers": 105,
+        "with_at_least_one_hired_worker": 74,
+        "total": 179
+      },
+      "combined": {
+        "without_hired_workers": 152,
+        "with_at_least_one_hired_worker": 110,
+        "total": 262
+      }
+    }
+  ],
+  "state_total": {
+    "district_name": "Total",
+    "rural": {
+      "without_hired_workers": 3667,
+      "with_at_least_one_hired_worker": 14174,
+      "total": 17841
+    },
+    "urban": {
+      "without_hired_workers": 1239,
+      "with_at_least_one_hired_worker": 10447,
+      "total": 11686
+    },
+    "combined": {
+      "without_hired_workers": 4906,
+      "with_at_least_one_hired_worker": 24621,
+      "total": 29527
+    }
+  }
+}

@@ -1,0 +1,310 @@
+{
+  "metadata": {
+    "dataset_title": "District-wise Share of Exports",
+    "source_file": "District-wise_share_% Export.csv",
+    "currency_unit": "USD million",
+    "periods": {
+      "export_2025": "2025",
+      "export_2026_ytd": "2026 YTD",
+      "share_2026": "2026"
+    },
+    "record_count": 37,
+    "district_record_count_excluding_unspecified": 36,
+    "includes_unspecified_record": true,
+    "source_columns": [
+      "Sr. No.",
+      "District Name",
+      "Export (USD million) 2025",
+      "Export (USD million) 2026 (YTD)",
+      "Share (%) 2026"
+    ],
+    "conversion_notes": [
+      "All data rows are preserved in the JSON, including Unspecified if present.",
+      "Numeric values are converted to JSON numbers.",
+      "No district names, values, rankings, or percentages are inferred or manually adjusted."
+    ]
+  },
+  "columns": {
+    "sr_no": "Sr. No.",
+    "district_name": "District Name",
+    "export_2025_usd_million": "Export (USD million) 2025",
+    "export_2026_ytd_usd_million": "Export (USD million) 2026 (YTD)",
+    "share_2026_percent": "Share (%) 2026"
+  },
+  "records": [
+    {
+      "sr_no": 1,
+      "district_name": "Pune",
+      "export_2025_usd_million": 15357.07,
+      "export_2026_ytd_usd_million": 12978.34,
+      "share_2026_percent": 22.72
+    },
+    {
+      "sr_no": 2,
+      "district_name": "Mumbai Suburban",
+      "export_2025_usd_million": 13197.31,
+      "export_2026_ytd_usd_million": 10009.97,
+      "share_2026_percent": 17.52
+    },
+    {
+      "sr_no": 3,
+      "district_name": "Mumbai",
+      "export_2025_usd_million": 10142.2,
+      "export_2026_ytd_usd_million": 8224.71,
+      "share_2026_percent": 14.4
+    },
+    {
+      "sr_no": 4,
+      "district_name": "Thane",
+      "export_2025_usd_million": 6451.24,
+      "export_2026_ytd_usd_million": 5446.78,
+      "share_2026_percent": 9.53
+    },
+    {
+      "sr_no": 5,
+      "district_name": "Raigad",
+      "export_2025_usd_million": 5664.14,
+      "export_2026_ytd_usd_million": 5173.58,
+      "share_2026_percent": 9.06
+    },
+    {
+      "sr_no": 6,
+      "district_name": "Aurangabad",
+      "export_2025_usd_million": 3598.64,
+      "export_2026_ytd_usd_million": 3327.18,
+      "share_2026_percent": 5.82
+    },
+    {
+      "sr_no": 7,
+      "district_name": "Palghar",
+      "export_2025_usd_million": 3717.61,
+      "export_2026_ytd_usd_million": 3057.17,
+      "share_2026_percent": 5.35
+    },
+    {
+      "sr_no": 8,
+      "district_name": "Nashik",
+      "export_2025_usd_million": 3026.55,
+      "export_2026_ytd_usd_million": 2411.67,
+      "share_2026_percent": 4.22
+    },
+    {
+      "sr_no": 9,
+      "district_name": "Nagpur",
+      "export_2025_usd_million": 2299.79,
+      "export_2026_ytd_usd_million": 1888.06,
+      "share_2026_percent": 3.3
+    },
+    {
+      "sr_no": 10,
+      "district_name": "Satara",
+      "export_2025_usd_million": 1543.65,
+      "export_2026_ytd_usd_million": 1136.54,
+      "share_2026_percent": 1.99
+    },
+    {
+      "sr_no": 11,
+      "district_name": "Ratnagiri",
+      "export_2025_usd_million": 850.55,
+      "export_2026_ytd_usd_million": 694.69,
+      "share_2026_percent": 1.22
+    },
+    {
+      "sr_no": 12,
+      "district_name": "Kolhapur",
+      "export_2025_usd_million": 732.35,
+      "export_2026_ytd_usd_million": 640.25,
+      "share_2026_percent": 1.12
+    },
+    {
+      "sr_no": 13,
+      "district_name": "Solapur",
+      "export_2025_usd_million": 466.35,
+      "export_2026_ytd_usd_million": 320.57,
+      "share_2026_percent": 0.56
+    },
+    {
+      "sr_no": 14,
+      "district_name": "Ahmednagar",
+      "export_2025_usd_million": 348.53,
+      "export_2026_ytd_usd_million": 273.26,
+      "share_2026_percent": 0.48
+    },
+    {
+      "sr_no": 15,
+      "district_name": "Jalgaon",
+      "export_2025_usd_million": 367.36,
+      "export_2026_ytd_usd_million": 259.98,
+      "share_2026_percent": 0.46
+    },
+    {
+      "sr_no": 16,
+      "district_name": "Sangli",
+      "export_2025_usd_million": 317.28,
+      "export_2026_ytd_usd_million": 247.7,
+      "share_2026_percent": 0.43
+    },
+    {
+      "sr_no": 17,
+      "district_name": "Gadchiroli",
+      "export_2025_usd_million": 42.07,
+      "export_2026_ytd_usd_million": 145.1,
+      "share_2026_percent": 0.25
+    },
+    {
+      "sr_no": 18,
+      "district_name": "Gondia",
+      "export_2025_usd_million": 192.58,
+      "export_2026_ytd_usd_million": 143.32,
+      "share_2026_percent": 0.25
+    },
+    {
+      "sr_no": 19,
+      "district_name": "Dhule",
+      "export_2025_usd_million": 202.32,
+      "export_2026_ytd_usd_million": 140.06,
+      "share_2026_percent": 0.25
+    },
+    {
+      "sr_no": 20,
+      "district_name": "Buldhana",
+      "export_2025_usd_million": 119.97,
+      "export_2026_ytd_usd_million": 115.34,
+      "share_2026_percent": 0.2
+    },
+    {
+      "sr_no": 21,
+      "district_name": "Wardha",
+      "export_2025_usd_million": 81.28,
+      "export_2026_ytd_usd_million": 71.55,
+      "share_2026_percent": 0.13
+    },
+    {
+      "sr_no": 22,
+      "district_name": "Parbhani",
+      "export_2025_usd_million": 80.54,
+      "export_2026_ytd_usd_million": 54.47,
+      "share_2026_percent": 0.1
+    },
+    {
+      "sr_no": 23,
+      "district_name": "Bhandara",
+      "export_2025_usd_million": 76.83,
+      "export_2026_ytd_usd_million": 47.56,
+      "share_2026_percent": 0.08
+    },
+    {
+      "sr_no": 24,
+      "district_name": "Amravati",
+      "export_2025_usd_million": 47.68,
+      "export_2026_ytd_usd_million": 46.99,
+      "share_2026_percent": 0.08
+    },
+    {
+      "sr_no": 25,
+      "district_name": "Sindhudurg",
+      "export_2025_usd_million": 36.9,
+      "export_2026_ytd_usd_million": 40.8,
+      "share_2026_percent": 0.07
+    },
+    {
+      "sr_no": 26,
+      "district_name": "Akola",
+      "export_2025_usd_million": 57.15,
+      "export_2026_ytd_usd_million": 39.19,
+      "share_2026_percent": 0.07
+    },
+    {
+      "sr_no": 27,
+      "district_name": "Jalna",
+      "export_2025_usd_million": 32.31,
+      "export_2026_ytd_usd_million": 35.7,
+      "share_2026_percent": 0.06
+    },
+    {
+      "sr_no": 28,
+      "district_name": "Chandrapur",
+      "export_2025_usd_million": 122.54,
+      "export_2026_ytd_usd_million": 34.73,
+      "share_2026_percent": 0.06
+    },
+    {
+      "sr_no": 29,
+      "district_name": "Nanded",
+      "export_2025_usd_million": 33.71,
+      "export_2026_ytd_usd_million": 28.73,
+      "share_2026_percent": 0.05
+    },
+    {
+      "sr_no": 30,
+      "district_name": "Latur",
+      "export_2025_usd_million": 51.05,
+      "export_2026_ytd_usd_million": 27.28,
+      "share_2026_percent": 0.05
+    },
+    {
+      "sr_no": 31,
+      "district_name": "Yavatmal",
+      "export_2025_usd_million": 30.78,
+      "export_2026_ytd_usd_million": 22.72,
+      "share_2026_percent": 0.04
+    },
+    {
+      "sr_no": 32,
+      "district_name": "Hingoli",
+      "export_2025_usd_million": 31.17,
+      "export_2026_ytd_usd_million": 14.76,
+      "share_2026_percent": 0.03
+    },
+    {
+      "sr_no": 33,
+      "district_name": "Osmanabad",
+      "export_2025_usd_million": 19.42,
+      "export_2026_ytd_usd_million": 11.57,
+      "share_2026_percent": 0.02
+    },
+    {
+      "sr_no": 34,
+      "district_name": "Beed",
+      "export_2025_usd_million": 14.93,
+      "export_2026_ytd_usd_million": 8.07,
+      "share_2026_percent": 0.01
+    },
+    {
+      "sr_no": 35,
+      "district_name": "Nandurbar",
+      "export_2025_usd_million": 5.07,
+      "export_2026_ytd_usd_million": 7.28,
+      "share_2026_percent": 0.01
+    },
+    {
+      "sr_no": 36,
+      "district_name": "Washim",
+      "export_2025_usd_million": 5.29,
+      "export_2026_ytd_usd_million": 3.33,
+      "share_2026_percent": 0.01
+    },
+    {
+      "sr_no": 37,
+      "district_name": "Unspecified",
+      "export_2025_usd_million": 1.16,
+      "export_2026_ytd_usd_million": 2.72,
+      "share_2026_percent": 0
+    }
+  ],
+  "summary": {
+    "export_2025_total_usd_million": 69365.37,
+    "export_2026_ytd_total_usd_million": 57131.72,
+    "share_2026_total_percent": 100
+  },
+  "validation": {
+    "serial_numbers_unique": true,
+    "district_names_unique": true,
+    "all_required_values_present": true,
+    "share_total_is_100_percent": true,
+    "share_total_percent": 100,
+    "unspecified_rows": [
+      "Unspecified"
+    ]
+  }
+}
