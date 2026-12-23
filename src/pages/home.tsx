@@ -1524,11 +1524,12 @@ export default function Home() {
       <section className="hm-hero">
         <div className="hm-hero-copy">
           <h1 aria-label="Vidarbha Economic Outlook, by Bharatnomy">
-            <span className="ln" aria-hidden="true"><span className="flip">Vidarbha</span></span>
-            <span className="ln" aria-hidden="true">Economic</span>
-            <span className="ln" aria-hidden="true">Outlook</span>
+            <span className="ln" aria-hidden="true"><span className="flip">Vidarbha's </span></span>
+            <span className="ln" aria-hidden="true"> Economy </span>
+            <span className="ln" aria-hidden="true">Unpacked.</span>
+            
           </h1>
-          <div className="hm-by">by Bharatnomy</div>
+          <div className="hm-by"></div>
           <p>
             A map-first view of Vidarbha, connected to independent Vidarbha district
             dashboards. Explore enterprises, credit, real district output, exports,
