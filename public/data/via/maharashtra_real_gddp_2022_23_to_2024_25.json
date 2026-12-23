@@ -1,0 +1,143 @@
+{
+  "metadata": {
+    "dataset_title": "District-wise Real Gross District Domestic Product (GDDP) at Constant Prices",
+    "state": "Maharashtra",
+    "measure": "Real Gross District Domestic Product (GDDP)",
+    "unit": "₹ crore",
+    "price_basis": "Constant prices, base year 2011-12",
+    "years": [
+      "2022-23",
+      "2023-24",
+      "2024-25"
+    ],
+    "source_document": "Economic Survey of Maharashtra 2025-26",
+    "annexure": "3.9",
+    "printed_page": 44,
+    "source_note": "Transcribed from the user-provided screenshot of Annexure 3.9.",
+    "district_count": 11,
+    "included_columns_only": "Real GDDP (₹ Crore): 2022-23, 2023-24, and 2024-25. Division subtotal rows and nominal GDDP/per-capita columns are excluded.",
+    "transcription_note": "District values transcribed from the supplied screenshot. Original comma grouping has been removed and values are stored as integers.",
+    "region": "Vidarbha"
+  },
+  "columns": {
+    "district_name": "District",
+    "division": "Division",
+    "real_gddp_crore": {
+      "2022-23": "Real GDDP (₹ Crore)",
+      "2023-24": "Real GDDP (₹ Crore)",
+      "2024-25": "Real GDDP (₹ Crore)"
+    }
+  },
+  "districts": [
+    {
+      "sr_no": 24,
+      "district_name": "Buldhana",
+      "division": "Amravati Division",
+      "real_gddp_crore": {
+        "2022-23": 25045,
+        "2023-24": 26351,
+        "2024-25": 29827
+      }
+    },
+    {
+      "sr_no": 25,
+      "district_name": "Akola",
+      "division": "Amravati Division",
+      "real_gddp_crore": {
+        "2022-23": 25582,
+        "2023-24": 27509,
+        "2024-25": 28968
+      }
+    },
+    {
+      "sr_no": 26,
+      "district_name": "Washim",
+      "division": "Amravati Division",
+      "real_gddp_crore": {
+        "2022-23": 11167,
+        "2023-24": 11998,
+        "2024-25": 13851
+      }
+    },
+    {
+      "sr_no": 27,
+      "district_name": "Amravati",
+      "division": "Amravati Division",
+      "real_gddp_crore": {
+        "2022-23": 37444,
+        "2023-24": 42872,
+        "2024-25": 45636
+      }
+    },
+    {
+      "sr_no": 28,
+      "district_name": "Yavatmal",
+      "division": "Amravati Division",
+      "real_gddp_crore": {
+        "2022-23": 29282,
+        "2023-24": 32785,
+        "2024-25": 35307
+      }
+    },
+    {
+      "sr_no": 29,
+      "district_name": "Wardha",
+      "division": "Nagpur Division",
+      "real_gddp_crore": {
+        "2022-23": 20399,
+        "2023-24": 22216,
+        "2024-25": 23841
+      }
+    },
+    {
+      "sr_no": 30,
+      "district_name": "Nagpur",
+      "division": "Nagpur Division",
+      "real_gddp_crore": {
+        "2022-23": 114948,
+        "2023-24": 125807,
+        "2024-25": 134326
+      }
+    },
+    {
+      "sr_no": 31,
+      "district_name": "Bhandara",
+      "division": "Nagpur Division",
+      "real_gddp_crore": {
+        "2022-23": 15614,
+        "2023-24": 17145,
+        "2024-25": 18222
+      }
+    },
+    {
+      "sr_no": 32,
+      "district_name": "Gondia",
+      "division": "Nagpur Division",
+      "real_gddp_crore": {
+        "2022-23": 16814,
+        "2023-24": 18291,
+        "2024-25": 19324
+      }
+    },
+    {
+      "sr_no": 33,
+      "district_name": "Chandrapur",
+      "division": "Nagpur Division",
+      "real_gddp_crore": {
+        "2022-23": 35394,
+        "2023-24": 37963,
+        "2024-25": 40832
+      }
+    },
+    {
+      "sr_no": 34,
+      "district_name": "Gadchiroli",
+      "division": "Nagpur Division",
+      "real_gddp_crore": {
+        "2022-23": 9948,
+        "2023-24": 11100,
+        "2024-25": 11778
+      }
+    }
+  ]
+}

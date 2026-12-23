@@ -1,0 +1,252 @@
+{
+  "metadata": {
+    "dataset_title": "Districtwise Working Factories and No. of Workers",
+    "report_title": "Factory Statistics - 2012",
+    "reference_year": 2012,
+    "publisher": "Directorate of Industrial Safety and Health, Maharashtra",
+    "source_portal": "Maharashtra State Data Bank",
+    "source_url": "https://mahasdb.maharashtra.gov.in/SDB_Reports/FS/HTML/FS2012_TABLE_1.html",
+    "unit": {
+      "no_of_factories": "factories",
+      "no_of_workers": "workers"
+    },
+    "district_entries": 35,
+    "extraction_source": "User-provided screenshots of the official Maharashtra State Data Bank table",
+    "verification": {
+      "all_35_rows_transcribed": true,
+      "workers_sum_from_district_rows": 2056471,
+      "workers_total_as_printed": 2056471,
+      "workers_total_matches": true,
+      "factories_sum_from_district_rows": 37338,
+      "factories_total_as_printed": 37339,
+      "factories_total_matches": false,
+      "factories_total_difference": 1,
+      "note": "The 35 visible district factory counts sum to 37,338, while the screenshot's printed Total is 37,339. The district-level values have been preserved as shown; no district value has been silently adjusted."
+    },
+    "notes": [
+      "The screenshot table labels the factory measure as No. of Factories and the worker measure as No. of Workers.",
+      "District spellings and Mumbai(C)/Mumbai(S) labels follow the source table.",
+      "The official Factory Statistics 2012 source separately confirms the state worker total of 2,056,471 and working-factory total of 37,339; see the source's Table 7.1."
+    ]
+  },
+  "districts": [
+    {
+      "district_code": "01",
+      "district_name": "Mumbai(C)",
+      "no_of_factories": 1853,
+      "no_of_workers": 99387
+    },
+    {
+      "district_code": "02",
+      "district_name": "Mumbai(S)",
+      "no_of_factories": 3725,
+      "no_of_workers": 214541
+    },
+    {
+      "district_code": "03",
+      "district_name": "Thane",
+      "no_of_factories": 7938,
+      "no_of_workers": 402095
+    },
+    {
+      "district_code": "04",
+      "district_name": "Raigad",
+      "no_of_factories": 1280,
+      "no_of_workers": 99187
+    },
+    {
+      "district_code": "05",
+      "district_name": "Ratnagari",
+      "no_of_factories": 334,
+      "no_of_workers": 20661
+    },
+    {
+      "district_code": "06",
+      "district_name": "Sindhudurg",
+      "no_of_factories": 135,
+      "no_of_workers": 3333
+    },
+    {
+      "district_code": "07",
+      "district_name": "Nasik",
+      "no_of_factories": 1939,
+      "no_of_workers": 102749
+    },
+    {
+      "district_code": "08",
+      "district_name": "Dhule",
+      "no_of_factories": 334,
+      "no_of_workers": 12064
+    },
+    {
+      "district_code": "09",
+      "district_name": "Nandurbar",
+      "no_of_factories": 89,
+      "no_of_workers": 3428
+    },
+    {
+      "district_code": "10",
+      "district_name": "Jalgaon",
+      "no_of_factories": 835,
+      "no_of_workers": 25877
+    },
+    {
+      "district_code": "11",
+      "district_name": "Ahmednagar",
+      "no_of_factories": 935,
+      "no_of_workers": 45849
+    },
+    {
+      "district_code": "12",
+      "district_name": "Pune",
+      "no_of_factories": 5183,
+      "no_of_workers": 507420
+    },
+    {
+      "district_code": "13",
+      "district_name": "Satara",
+      "no_of_factories": 511,
+      "no_of_workers": 45385
+    },
+    {
+      "district_code": "14",
+      "district_name": "Sangli",
+      "no_of_factories": 835,
+      "no_of_workers": 34549
+    },
+    {
+      "district_code": "15",
+      "district_name": "Solapur",
+      "no_of_factories": 3532,
+      "no_of_workers": 38828
+    },
+    {
+      "district_code": "16",
+      "district_name": "Kolhapur",
+      "no_of_factories": 1825,
+      "no_of_workers": 87292
+    },
+    {
+      "district_code": "17",
+      "district_name": "Aurangabad",
+      "no_of_factories": 1070,
+      "no_of_workers": 84168
+    },
+    {
+      "district_code": "18",
+      "district_name": "Jalna",
+      "no_of_factories": 268,
+      "no_of_workers": 12524
+    },
+    {
+      "district_code": "19",
+      "district_name": "Parbhani",
+      "no_of_factories": 111,
+      "no_of_workers": 3824
+    },
+    {
+      "district_code": "20",
+      "district_name": "Beed",
+      "no_of_factories": 158,
+      "no_of_workers": 9916
+    },
+    {
+      "district_code": "21",
+      "district_name": "Nanded",
+      "no_of_factories": 239,
+      "no_of_workers": 6085
+    },
+    {
+      "district_code": "22",
+      "district_name": "Osmanabad",
+      "no_of_factories": 93,
+      "no_of_workers": 8278
+    },
+    {
+      "district_code": "23",
+      "district_name": "Latur",
+      "no_of_factories": 209,
+      "no_of_workers": 9807
+    },
+    {
+      "district_code": "24",
+      "district_name": "Hingoli",
+      "no_of_factories": 74,
+      "no_of_workers": 2225
+    },
+    {
+      "district_code": "25",
+      "district_name": "Buldhana",
+      "no_of_factories": 334,
+      "no_of_workers": 9106
+    },
+    {
+      "district_code": "26",
+      "district_name": "Akola",
+      "no_of_factories": 429,
+      "no_of_workers": 9060
+    },
+    {
+      "district_code": "27",
+      "district_name": "Amravati",
+      "no_of_factories": 372,
+      "no_of_workers": 5834
+    },
+    {
+      "district_code": "28",
+      "district_name": "Yavatmal",
+      "no_of_factories": 312,
+      "no_of_workers": 11045
+    },
+    {
+      "district_code": "29",
+      "district_name": "Washim",
+      "no_of_factories": 103,
+      "no_of_workers": 1816
+    },
+    {
+      "district_code": "30",
+      "district_name": "Wardha",
+      "no_of_factories": 145,
+      "no_of_workers": 16851
+    },
+    {
+      "district_code": "31",
+      "district_name": "Nagpur",
+      "no_of_factories": 1665,
+      "no_of_workers": 89154
+    },
+    {
+      "district_code": "32",
+      "district_name": "Bhandara",
+      "no_of_factories": 123,
+      "no_of_workers": 5670
+    },
+    {
+      "district_code": "33",
+      "district_name": "Chandrapur",
+      "no_of_factories": 210,
+      "no_of_workers": 24527
+    },
+    {
+      "district_code": "34",
+      "district_name": "Gadchiroli",
+      "no_of_factories": 45,
+      "no_of_workers": 1721
+    },
+    {
+      "district_code": "35",
+      "district_name": "Gondia",
+      "no_of_factories": 95,
+      "no_of_workers": 2215
+    }
+  ],
+  "state_total_as_printed": {
+    "no_of_factories": 37339,
+    "no_of_workers": 2056471
+  },
+  "state_total_calculated_from_district_rows": {
+    "no_of_factories": 37338,
+    "no_of_workers": 2056471
+  }
+}
