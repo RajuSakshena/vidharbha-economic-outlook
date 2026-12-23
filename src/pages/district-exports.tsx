@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { isVidarbhaDistrict } from "../vidarbha";
 
-type Row = Record<string, any>;
 const CSS = String.raw`
 .dp {
   max-width: 1380px;
@@ -373,30 +372,41 @@ const CSS = String.raw`
     margin-left: 0;
   }
 }
+.dp .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.dp section.dp-card{margin:0 0 14px}
+.dp .two section.dp-card{margin:0}
+.dp .pies{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:14px}
+.dp .pies section.dp-card{margin:0}
+.dp .pie{width:170px;height:170px;border-radius:50%;margin:12px auto}
+.dp .key{display:grid;gap:5px;font-size:14px}
+.dp .key i,.dp .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.dp .row{display:grid;grid-template-columns:130px 1fr 80px;gap:8px;align-items:center;font-size:14px;margin:10px 0}
+.dp .stack{display:flex;height:13px}
+.dp .row>span:last-child{text-align:right}
+@media(max-width:850px){.dp .two{grid-template-columns:1fr}.dp .row{grid-template-columns:100px 1fr 60px}}
+.dp .story{background:#173f39;color:#fff;border-radius:15px;padding:22px;margin-bottom:14px}
+.dp .story h2{color:#fff;font-size:30px;margin:10px 0}
+.dp .story p{font-size:16px;line-height:1.7;max-width:620px}
+.dp .story-body{display:grid;grid-template-columns:1fr 220px;gap:24px;align-items:center;min-height:250px}
+.dp .dots{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+.dp .dots i{aspect-ratio:1;border-radius:50%;background:#ffffff2e}
+.dp .dots i.on{background:#e5c18a}
+.dp .story button{border:1px solid #ffffff55;background:transparent;color:#fff;border-radius:8px;padding:8px 12px;margin:4px 6px 0 0}
+.dp .story button[aria-current="step"]{background:#e5c18a;border-color:#e5c18a;color:#173f39}
+.dp .story button:disabled{opacity:.4}
+@media(max-width:700px){.dp .story-body{grid-template-columns:1fr}.dp .dots{max-width:220px}}
+.dp .views{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+.dp .views button{border:1px solid #d5e1d9;background:#f4f8f5;color:#34584b;border-radius:7px;padding:5px 9px;font-size:13px}
+.dp .views button[aria-pressed="true"]{background:#173f39;color:#fff}
+.dp .viz{position:relative}
+.dp .viz svg{display:block;width:100%;height:auto}
+.dp .viz svg text{font-size:12px;fill:#5e796d}
+.dp .tip{position:absolute;z-index:5;pointer-events:none;background:#102c28;color:#fff;border-radius:8px;padding:7px 10px;font-size:13px;white-space:nowrap;transform:translate(-50%,-125%)}
+.dp .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.dp .tiles div{border:1px solid #dfe8e1;border-radius:10px;padding:10px;font-size:13px}
+.dp .tiles b{display:block;font-size:22px}
+.dp .split{display:flex;flex-direction:column;justify-content:space-between;min-height:430px;max-height:470px;overflow:auto}
 `;
-function useJSON(url: string) {
-  const [data, setData] = useState<any>(null);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    const c = new AbortController();
-    fetch(url, { signal: c.signal })
-      .then((r) => {
-        if (!r.ok) throw new Error(`Unable to load dataset (${r.status})`);
-        return r.json();
-      })
-      .then(setData)
-      .catch((e) => {
-        if (!c.signal.aborted) setError(String(e));
-      });
-    return () => c.abort();
-  }, [url]);
-  return { data, error };
-}
-const fmt = (v: number, d = 0) =>
-  Number.isFinite(v)
-    ? v.toLocaleString("en-IN", { maximumFractionDigits: d, minimumFractionDigits: d })
-    : "—";
-const sum = (a: number[]) => a.filter(Number.isFinite).reduce((x, y) => x + y, 0);
 function Kpi({ label, value, detail }: { label: string; value: string; detail: string }) {
   return (
     <div className="dp-kpi">
@@ -404,37 +414,6 @@ function Kpi({ label, value, detail }: { label: string; value: string; detail: s
       <strong>{value}</strong>
       <small>{detail}</small>
     </div>
-  );
-}
-function Header({
-  kicker,
-  title,
-  description,
-  period,
-}: {
-  kicker: string;
-  title: string;
-  description: string;
-  period: string;
-}) {
-  return (
-    <>
-      <a className="dp-back" href="#/">
-        ← Back to VIA home
-      </a>
-      <header className="dp-hero">
-        <div>
-          <div className="dp-kicker">{kicker}</div>
-          <h1>{title}</h1>
-          <p>{description}</p>
-        </div>
-        <div className="dp-period">
-          <b>{period}</b>VIDARBHA
-          <br />
-          11 DISTRICTS
-        </div>
-      </header>
-    </>
   );
 }
 function Select({
@@ -462,483 +441,667 @@ function Select({
   );
 }
 
-const METRICS = ["2026 YTD value", "2025 value", "Share change"];
+type District = { name: string; vid: boolean; y25: number; y26: number; share: number };
+type Year = "y26" | "y25";
+const YEARS: Record<Year, string> = { y26: "2026 YTD", y25: "2025" };
+const fmt = (v: number, d = Math.abs(v) < 1000 ? 1 : 0) =>
+  v.toLocaleString("en-IN", { maximumFractionDigits: d, minimumFractionDigits: d });
+const pct = (a: number, b: number) => (b ? (a / b) * 100 : 0);
+const add = (l: District[], k: Year) => l.reduce((n, d) => n + d[k], 0);
+// 2026 is a part year, so it is read as progress against 2025, never as growth.
+const pace = (l: District[]) => pct(add(l, "y26"), add(l, "y25"));
 
-const signed = (v: number) => `${v > 0 ? "+" : ""}${fmt(v, 2)} pts`;
+const COLORS = [
+  "#167c70",
+  "#c5893b",
+  "#5b6fb5",
+  "#b5576b",
+  "#7a9a3a",
+  "#8a68a8",
+  "#3c93b0",
+  "#a0705a",
+  "#66756e",
+  "#d1a72c",
+  "#2f4f46",
+];
 
-const COLORS = ["#167c70", "#d98e2b", "#3d6fa8", "#b4483c", "#7a5ea8", "#5f8f3e", "#c2679a", "#2f9fb0", "#8a6d3b", "#546e7a", "#a3a32b"];
-const AMRAVATI = ["akola", "amravati", "buldhana", "washim", "yavatmal"];
-
-type Item = { rank25: number; rank26: number; name: string; v25: number; v26: number; share25: number; share26: number; vid: boolean };
-
-function Line({ label, value, max, text, color, mark }: { label: string; value: number; max: number; text: string; color: string; mark?: number }) {
+function Card({
+  title,
+  note,
+  children,
+}: {
+  title: string;
+  note: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="dx-bar" title={`${label}: ${text}`}>
-      <span>{label}</span>
-      <span className="dx-track">
-        <i style={{ width: `${(value / max) * 100}%`, background: color }} />
-        {mark !== undefined && <em style={{ left: `${(mark / max) * 100}%` }} />}
-      </span>
-      <b>{text}</b>
-    </div>
+    <section className="dp-card">
+      <h2>{title}</h2>
+      <p className="dp-note">{note}</p>
+      {children}
+    </section>
   );
 }
 
-function Charts({ all, statePace }: { all: Item[]; statePace: number }) {
-  const [noNagpur, setNoNagpur] = useState(false);
-  const [topN, setTopN] = useState(10);
-  const vid = all.filter((r) => r.vid).sort((a, b) => b.v26 - a.v26);
-  const shown = vid.filter((r) => !noNagpur || r.name !== "Nagpur");
-  const total = sum(shown.map((r) => r.v26));
-  const maxShare = Math.max(...shown.flatMap((r) => [r.share25, r.share26]));
-  const pace = shown.map((r) => ({ ...r, pace: (r.v26 / r.v25) * 100 })).sort((a, b) => b.pace - a.pace);
-  const maxPace = Math.max(statePace, ...pace.map((r) => r.pace));
-  const state = [...all].sort((a, b) => b.v26 - a.v26);
-  const stateTotal = sum(all.map((r) => r.v26));
-  const topShare = (sum(state.slice(0, topN).map((r) => r.v26)) / stateTotal) * 100;
-  const divisions = ["Amravati Division", "Nagpur Division"].map((name, i) => {
-    const group = vid.filter((r) => AMRAVATI.includes(r.name.toLowerCase()) === (i === 0));
-    return { name, v25: sum(group.map((r) => r.v25)), v26: sum(group.map((r) => r.v26)) };
-  });
-  const maxDivision = Math.max(...divisions.flatMap((d) => [d.v25, d.v26]));
-
-  let start = 0;
-  const slices = shown.map((r, i) => {
-    const from = start;
-    start += (r.v26 / total) * 100;
-    return `${COLORS[i]} ${from}% ${start}%`;
-  });
-
-  return (
-    <>
-      <label className="dx-check">
-        <input type="checkbox" checked={noNagpur} onChange={(e) => setNoNagpur(e.target.checked)} />
-        Hide Nagpur in the district charts, to see the smaller districts
-      </label>
-      <div className="dx-two">
-        <section className="dp-card">
-          <h2>Who makes up the exports</h2>
-          <p>2026 YTD, {noNagpur ? "Vidarbha without Nagpur" : "Vidarbha"}: ${fmt(total, 2)}m</p>
-          <div className="dx-donut" role="img" aria-label="District composition of exports" style={{ background: `conic-gradient(${slices.join(",")})` }} />
-          <div className="dx-legend">
-            {shown.map((r, i) => (
-              <span key={r.name}>
-                <i style={{ background: COLORS[i] }} />
-                {r.name} {fmt((r.v26 / total) * 100, 1)}%
-              </span>
-            ))}
-          </div>
-        </section>
-        <section className="dp-card">
-          <h2>Amravati vs Nagpur division</h2>
-          <p>Export value in USD million.</p>
-          {divisions.map((d) => (
-            <div className="dx-pair" key={d.name}>
-              <h3>{d.name}</h3>
-              <Line label="2025" value={d.v25} max={maxDivision} text={`$${fmt(d.v25, 2)}m`} color="#9aaba6" />
-              <Line label="2026 YTD" value={d.v26} max={maxDivision} text={`$${fmt(d.v26, 2)}m`} color="#167c70" />
-            </div>
-          ))}
-        </section>
-        <section className="dp-card">
-          <h2>YTD pace against 2025</h2>
-          <p>2026 YTD as % of full-year 2025. The dark mark is Maharashtra: {fmt(statePace, 1)}%.</p>
-          {pace.map((r) => (
-            <Line key={r.name} label={r.name} value={r.pace} max={maxPace} mark={statePace} text={`${fmt(r.pace, 1)}%`} color={r.pace >= statePace ? "#167c70" : "#b4483c"} />
-          ))}
-        </section>
-        <section className="dp-card">
-          <h2>State rank: 2025 to 2026</h2>
-          <p>Rank among {all.length} districts. A smaller number is better.</p>
-          {shown.map((r) => {
-            const move = r.rank25 - r.rank26;
-            return (
-              <div className="dx-move" key={r.name}>
-                <span>{r.name}</span>
-                <span>{r.rank25} → {r.rank26}</span>
-                <b className={move > 0 ? "up" : move < 0 ? "down" : ""}>{move > 0 ? `▲ ${move}` : move < 0 ? `▼ ${-move}` : "No change"}</b>
-              </div>
-            );
-          })}
-        </section>
-      </div>
-      <section className="dp-card">
-        <h2>Export value: 2025 and 2026 YTD</h2>
-        <p>Grey is 2025, green is 2026 YTD, in USD million. Hover a column for its value.</p>
-        <div className="dx-columns">
-          {shown.map((r) => {
-            const high = Math.max(...shown.flatMap((x) => [x.v25, x.v26]));
-            return (
-              <div key={r.name} title={`${r.name}: 2025 $${fmt(r.v25, 2)}m, 2026 YTD $${fmt(r.v26, 2)}m`}>
-                <b>{fmt(r.v26, 0)}</b>
-                <div>
-                  <i style={{ height: `${(r.v25 / high) * 100}%` }} />
-                  <i style={{ height: `${(r.v26 / high) * 100}%` }} />
-                </div>
-                <span>{r.name}</span>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-        <section className="dp-card">
-          <h2>Share of state exports</h2>
-          <p>Grey is 2025, green is 2026 YTD.</p>
-          <div className="dx-cols">
-          {shown.map((r) => (
-            <div className="dx-pair" key={r.name}>
-              <Line label={r.name} value={r.share25} max={maxShare} text={`${fmt(r.share25, 2)}%`} color="#9aaba6" />
-              <Line label="" value={r.share26} max={maxShare} text={`${fmt(r.share26, 2)}%`} color="#167c70" />
-            </div>
-          ))}
-          </div>
-        </section>
-      <section className="dp-card">
-        <h2>How concentrated is Maharashtra?</h2>
-        <label className="dx-pick">
-          Top {topN} districts hold {fmt(topShare, 1)}% of 2026 YTD exports
-          <input type="range" min={1} max={15} value={topN} onChange={(e) => setTopN(Number(e.target.value))} />
-        </label>
-        <div className="dx-cols">
-        {state.slice(0, topN).map((r) => (
-          <Line key={r.name} label={r.name} value={r.v26} max={state[0].v26} text={`$${fmt(r.v26, 2)}m`} color={r.vid ? "#d98e2b" : "#167c70"} />
-        ))}
-        </div>
-      </section>
-    </>
-  );
-}
-
-const REGIONS: Record<string, string[]> = {
-  Konkan: ["Mumbai", "Mumbai Suburban", "Thane", "Palghar", "Raigad", "Ratnagiri", "Sindhudurg"],
-  Pune: ["Pune", "Satara", "Sangli", "Solapur", "Kolhapur"],
-  Nashik: ["Nashik", "Dhule", "Nandurbar", "Jalgaon", "Ahmednagar"],
-  "Aurangabad (Marathwada)": ["Aurangabad", "Jalna", "Parbhani", "Hingoli", "Nanded", "Latur", "Osmanabad", "Beed"],
-  Amravati: ["Amravati", "Akola", "Buldhana", "Washim", "Yavatmal"],
-  Nagpur: ["Nagpur", "Wardha", "Bhandara", "Gondia", "Chandrapur", "Gadchiroli"],
+type View = "split" | "pie" | "donut" | "bars" | "columns" | "line" | "cards";
+const VIEWS: Record<View, string> = {
+  split: "Rural / urban",
+  pie: "Pie",
+  donut: "Donut",
+  bars: "Bars",
+  columns: "Columns",
+  line: "Line",
+  cards: "KPI cards",
 };
 
-const median = (values: number[]) => {
-  const a = [...values].sort((x, y) => x - y);
-  return (a[Math.floor((a.length - 1) / 2)] + a[Math.ceil((a.length - 1) / 2)]) / 2;
-};
+function Pie({
+  title,
+  note,
+  parts,
+  split,
+  start = "pie",
+}: {
+  title: string;
+  note: string;
+  parts: { name: string; value: number }[];
+  split?: React.ReactNode;
+  start?: View;
+}) {
+  const [view, setView] = useState<View>(start);
+  const [tip, setTip] = useState<{ text: string; x: number; y: number } | null>(null);
+  const sum = parts.reduce((a, p) => a + p.value, 0);
+  const max = Math.max(1, ...parts.map((p) => p.value));
+  const color = (i: number) => COLORS[i % COLORS.length];
+  const text = (i: number) =>
+    `${parts[i].name}: ${fmt(parts[i].value)} (${fmt(pct(parts[i].value, sum), 1)}%)`;
 
-function VsState({ all, total26 }: { all: Item[]; total26: number }) {
-  const vid = all.filter((r) => r.vid);
-  const rest = all.filter((r) => !r.vid);
-  const stats = (group: Item[]) => {
-    const v25 = sum(group.map((r) => r.v25));
-    const v26 = sum(group.map((r) => r.v26));
+  // Mouse, touch and keyboard all open the same tooltip.
+  const hover = (i: number) => {
+    const show = (el: Element, x?: number, y?: number) => {
+      const box = el.closest(".viz")!.getBoundingClientRect();
+      const own = el.getBoundingClientRect();
+      const px = (x ?? own.left + own.width / 2) - box.left;
+      setTip({
+        text: text(i),
+        x: Math.min(Math.max(px, 90), box.width - 90),
+        y: (y ?? own.top + own.height / 2) - box.top,
+      });
+    };
     return {
-      count: group.length, v25, v26,
-      share: (v26 / total26) * 100,
-      average: v26 / group.length,
-      median: median(group.map((r) => r.v26)),
-      pace: (v26 / v25) * 100,
-      top: (Math.max(...group.map((r) => r.v26)) / v26) * 100,
+      tabIndex: 0,
+      "aria-label": text(i),
+      onMouseMove: (e: React.MouseEvent) => show(e.currentTarget, e.clientX, e.clientY),
+      onClick: (e: React.MouseEvent) => show(e.currentTarget, e.clientX, e.clientY),
+      onFocus: (e: React.FocusEvent) => show(e.currentTarget),
+      onMouseLeave: () => setTip(null),
+      onBlur: () => setTip(null),
     };
   };
-  if (!vid.length || !rest.length) return null;
-  const a = stats(vid);
-  const b = stats(rest);
-  const rank = 1 + rest.filter((r) => r.v26 > a.v26).length;
-  const stateMedian = median(all.map((r) => r.v26));
-  const rows: [string, (s: typeof a) => string][] = [
-    ["Districts", (s) => fmt(s.count)],
-    ["Exports 2025 · USD m", (s) => fmt(s.v25, 2)],
-    ["Exports 2026 YTD · USD m", (s) => fmt(s.v26, 2)],
-    ["Share of state, 2026 YTD", (s) => `${fmt(s.share, 2)}%`],
-    ["Average per district · USD m", (s) => fmt(s.average, 2)],
-    ["Median district · USD m", (s) => fmt(s.median, 2)],
-    ["YTD as % of 2025", (s) => `${fmt(s.pace, 1)}%`],
-    ["Largest district's part of the group", (s) => `${fmt(s.top, 1)}%`],
-  ];
-  const regions = Object.entries(REGIONS)
-    .map(([name, names]) => {
-      const group = all.filter((r) => names.includes(r.name));
-      const v26 = sum(group.map((r) => r.v26));
-      return { name, v26, average: v26 / group.length, vid: name === "Amravati" || name === "Nagpur" };
-    })
-    .sort((x, y) => y.v26 - x.v26);
+
+  let angle = -Math.PI / 2;
+  const point = (a: number) => `${100 + 95 * Math.cos(a)} ${100 + 95 * Math.sin(a)}`;
+  const slices = parts.map((p, i) => {
+    if (!p.value) return null;
+    const from = angle;
+    angle += (p.value / sum) * Math.PI * 2;
+    if (p.value === sum)
+      return (
+        <circle key={p.name} cx={100} cy={100} r={95} fill={color(i)} {...hover(i)} />
+      );
+    const large = angle - from > Math.PI ? 1 : 0;
+    return (
+      <path
+        key={p.name}
+        fill={color(i)}
+        stroke="#fff"
+        strokeWidth={0.7}
+        {...hover(i)}
+        d={`M100 100 L${point(from)} A95 95 0 ${large} 1 ${point(angle)} Z`}
+      />
+    );
+  });
+
+  const x = (i: number) => 45 + ((i + 0.5) * 540) / parts.length;
+  const y = (v: number) => 200 - (v / max) * 180;
+  const options = (Object.keys(VIEWS) as View[]).filter((v) => v !== "split" || split);
 
   return (
-    <>
-      <section className="dp-card">
-        <h2>Vidarbha vs the rest of Maharashtra</h2>
-        <div className="dx-split" role="img" aria-label={`Vidarbha holds ${fmt(a.share, 2)}% of state exports`}>
-          <i style={{ width: `${a.share}%` }} />
-        </div>
-        <p><strong>Vidarbha {fmt(a.share, 2)}%</strong> of 2026 YTD state exports, from {a.count} of {all.length} districts.</p>
-        <div className="dp-table-wrap">
-          <table>
-            <thead>
-              <tr><th>Measure</th><th>Vidarbha</th><th>Rest of Maharashtra</th></tr>
-            </thead>
-            <tbody>
-              {rows.map(([label, get]) => (
-                <tr key={label}><td>{label}</td><td>{get(a)}</td><td>{get(b)}</td></tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div className="dx-stats dx-gap">
-          <Kpi label="If Vidarbha were one district" value={`Rank ${rank}`} detail={`Against the other ${rest.length} districts, 2026 YTD`} />
-          <Kpi label="Above the state median" value={`${vid.filter((r) => r.v26 > stateMedian).length} of ${a.count}`} detail={`Vidarbha districts above $${fmt(stateMedian, 2)}m`} />
-        </div>
-      </section>
-      <div className="dx-two">
-        <section className="dp-card">
-          <h2>Six divisions: total exports</h2>
-          <p>2026 YTD. Orange divisions are in Vidarbha.</p>
-          {regions.map((r) => (
-            <Line key={r.name} label={r.name} value={r.v26} max={regions[0].v26} text={`$${fmt(r.v26, 2)}m`} color={r.vid ? "#d98e2b" : "#167c70"} />
-          ))}
-        </section>
-        <section className="dp-card">
-          <h2>Six divisions: average per district</h2>
-          <p>Adjusts for the number of districts in each division.</p>
-          {[...regions].sort((x, y) => y.average - x.average).map((r, _, list) => (
-            <Line key={r.name} label={r.name} value={r.average} max={list[0].average} text={`$${fmt(r.average, 2)}m`} color={r.vid ? "#d98e2b" : "#167c70"} />
-          ))}
-        </section>
+    <Card title={title} note={note}>
+      <div className="views">
+        {options.map((v) => (
+          <button
+            key={v}
+            aria-pressed={view === v}
+            onClick={() => {
+              setView(v);
+              setTip(null);
+            }}
+          >
+            {VIEWS[v]}
+          </button>
+        ))}
       </div>
-    </>
+      {view === "split" ? (
+        split
+      ) : !sum ? (
+        <div className="dp-empty">No exports recorded.</div>
+      ) : (
+        <div className="viz">
+          {(view === "pie" || view === "donut") && (
+            <>
+              <svg viewBox="0 0 200 200" style={{ maxWidth: 240, margin: "8px auto" }}>
+                {slices}
+                {view === "donut" && <circle cx={100} cy={100} r={52} fill="#fff" />}
+              </svg>
+              <div className="key">
+                {parts.map((p, i) => (
+                  <span key={p.name}>
+                    <i style={{ background: color(i) }} />
+                    {text(i)}
+                  </span>
+                ))}
+              </div>
+            </>
+          )}
+          {view === "bars" &&
+            parts.map((p, i) => (
+              <div className="row" key={p.name} {...hover(i)}>
+                <span>{p.name}</span>
+                <span className="stack">
+                  <i style={{ width: `${pct(p.value, max)}%`, background: color(i) }} />
+                </span>
+                <span>{fmt(p.value)}</span>
+              </div>
+            ))}
+          {(view === "columns" || view === "line") && (
+            <svg viewBox="0 0 600 290">
+              {[0, 0.5, 1].map((t) => (
+                <g key={t}>
+                  <line
+                    x1={45}
+                    x2={590}
+                    y1={y(max * t)}
+                    y2={y(max * t)}
+                    stroke="#e6ede7"
+                  />
+                  <text x={40} y={y(max * t) + 4} textAnchor="end">
+                    {fmt(max * t)}
+                  </text>
+                </g>
+              ))}
+              {view === "line" && (
+                <polyline
+                  fill="none"
+                  stroke="#167c70"
+                  strokeWidth={2.5}
+                  points={parts.map((p, i) => `${x(i)},${y(p.value)}`).join(" ")}
+                />
+              )}
+              {parts.map((p, i) => (
+                <g key={p.name}>
+                  {view === "columns" ? (
+                    <rect
+                      x={x(i) - 200 / parts.length}
+                      y={y(p.value)}
+                      width={400 / parts.length}
+                      height={200 - y(p.value)}
+                      fill={color(i)}
+                      {...hover(i)}
+                    />
+                  ) : (
+                    <circle
+                      cx={x(i)}
+                      cy={y(p.value)}
+                      r={6}
+                      fill="#167c70"
+                      {...hover(i)}
+                    />
+                  )}
+                  <text transform={`translate(${x(i)},212) rotate(-55)`} textAnchor="end">
+                    {p.name}
+                  </text>
+                </g>
+              ))}
+            </svg>
+          )}
+          {view === "cards" && (
+            <div className="tiles">
+              {parts.map((p) => (
+                <div key={p.name}>
+                  {p.name}
+                  <b>{fmt(p.value)}</b>
+                  {fmt(pct(p.value, sum), 1)}%
+                </div>
+              ))}
+            </div>
+          )}
+          {tip && (
+            <div className="tip" style={{ left: tip.x, top: tip.y }}>
+              {tip.text}
+            </div>
+          )}
+        </div>
+      )}
+    </Card>
+  );
+}
+
+function Story({ all }: { all: District[] }) {
+  const [step, setStep] = useState(0);
+  const vid = all.filter((d) => d.vid);
+  const by = (n: string) => all.find((d) => d.name === n)!;
+  const nagpur = by("Nagpur");
+  const gad = by("Gadchiroli");
+  const chapters = [
+    {
+      tab: "Big picture",
+      title: `About ${fmt(pct(add(vid, "y26"), add(all, "y26")), 1)} of every 100 dollars`,
+      text: `Vidarbha’s ${vid.length} districts exported goods worth USD ${fmt(add(vid, "y26"))} million in 2026 so far, out of the state’s USD ${fmt(add(all, "y26"))} million.`,
+      share: pct(add(vid, "y26"), add(all, "y26")),
+      dots: "Vidarbha’s share of state exports",
+    },
+    {
+      tab: "Nagpur",
+      title: "One district carries the region",
+      text: `Nagpur exported USD ${fmt(nagpur.y26)} million. The other ten Vidarbha districts together make up the rest.`,
+      share: pct(nagpur.y26, add(vid, "y26")),
+      dots: "Nagpur’s share of Vidarbha exports",
+    },
+    {
+      tab: "Gadchiroli",
+      title: "The surprise",
+      text: `Gadchiroli has already exported USD ${fmt(gad.y26)} million in part of 2026, against USD ${fmt(gad.y25)} million in all of 2025. The data does not say why.`,
+      share: pct(gad.y26, add(vid, "y26")),
+      dots: "Gadchiroli’s share of Vidarbha exports",
+    },
+    {
+      tab: "Read with care",
+      title: "2026 is not over",
+      text: `Vidarbha has reached ${fmt(pace(vid), 0)}% of its 2025 figure, and the state ${fmt(pace(all), 0)}%. A lower 2026 number is not yet a fall.`,
+      share: pace(vid),
+      dots: "Vidarbha’s 2026 YTD against 2025",
+    },
+  ];
+  const c = chapters[step];
+  const on = Math.min(100, Math.round(c.share));
+  return (
+    <section className="story" aria-label="What the data says">
+      {chapters.map((x, i) => (
+        <button
+          key={x.tab}
+          aria-current={i === step ? "step" : undefined}
+          onClick={() => setStep(i)}
+        >
+          {i + 1}. {x.tab}
+        </button>
+      ))}
+      <div className="story-body" aria-live="polite">
+        <div>
+          <h2>{c.title}</h2>
+          <p>{c.text}</p>
+        </div>
+        <div>
+          <div className="dots" role="img" aria-label={`${c.dots}: ${fmt(c.share, 1)}%`}>
+            {Array.from({ length: 100 }, (_, i) => (
+              <i key={i} className={i < on ? "on" : ""} />
+            ))}
+          </div>
+          <p>
+            {c.dots}: {fmt(c.share, 1)}%
+          </p>
+        </div>
+      </div>
+      <button disabled={step === 0} onClick={() => setStep(step - 1)}>
+        ← Back
+      </button>
+      <button disabled={step === chapters.length - 1} onClick={() => setStep(step + 1)}>
+        Next →
+      </button>
+    </section>
   );
 }
 
 export default function DistrictExports() {
-  const { data, error } = useJSON("/data/via/district_exports_2025_2026_ytd.json");
-  const [scope, setScope] = useState("Vidarbha");
-  const [metric, setMetric] = useState(METRICS[0]);
+  const [all, setAll] = useState<District[]>([]);
+  const [other, setOther] = useState({ y25: 0, y26: 0 });
+  const [error, setError] = useState("");
+  const [year, setYear] = useState<Year>("y26");
+  const [scope, setScope] = useState("vid");
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState("Nagpur");
-  const [sort, setSort] = useState({ col: 3, dir: -1 });
+  const [a, setA] = useState("Nagpur");
+  const [b, setB] = useState("Pune");
 
-  const records: Row[] = data?.records ?? [];
-  const named = records.filter((r) => r.district_name !== "Unspecified");
-  const total25 = data?.summary?.export_2025_total_usd_million ?? NaN;
-  const total26 = data?.summary?.export_2026_ytd_total_usd_million ?? NaN;
-  const rankBy = (r: Row, key: string) => 1 + named.filter((o) => o[key] > r[key]).length;
-  const all = named.map((r) => {
-    const share25 = (r.export_2025_usd_million / total25) * 100;
-    return {
-      name: r.district_name as string,
-      v25: r.export_2025_usd_million as number,
-      v26: r.export_2026_ytd_usd_million as number,
-      share25,
-      share26: r.share_2026_percent as number,
-      shift: Math.round((r.share_2026_percent - share25) * 100) / 100 || 0,
-      rank25: rankBy(r, "export_2025_usd_million"),
-      rank26: rankBy(r, "export_2026_ytd_usd_million"),
-      vid: isVidarbhaDistrict(r.district_name),
-    };
-  });
-  const vid = all.filter((r) => r.vid);
-  const scoped = (scope === "Vidarbha" ? vid : all).filter((r) =>
-    r.name.toLowerCase().includes(query.toLowerCase()),
+  useEffect(() => {
+    const c = new AbortController();
+    fetch("/data/via/district_exports_2025_2026_ytd.json", { signal: c.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error(`Unable to load dataset (${r.status})`);
+        return r.json();
+      })
+      .then((j) => {
+        const rows: District[] = j.records.map((r: any) => ({
+          name: r.district_name,
+          vid: isVidarbhaDistrict(r.district_name),
+          y25: r.export_2025_usd_million,
+          y26: r.export_2026_ytd_usd_million,
+          share: r.share_2026_percent,
+        }));
+        setOther(rows.find((d) => d.name === "Unspecified") ?? { y25: 0, y26: 0 });
+        setAll(rows.filter((d) => d.name !== "Unspecified"));
+      })
+      .catch((e) => {
+        if (!c.signal.aborted) setError(String(e));
+      });
+    return () => c.abort();
+  }, []);
+
+  if (!all.length)
+    return (
+      <main className="dp">
+        <style>{CSS}</style>
+        <div className="dp-empty">{error || "Loading export data…"}</div>
+      </main>
+    );
+
+  const vid = all.filter((d) => d.vid);
+  const rest = all.filter((d) => !d.vid);
+  const scoped = scope === "vid" ? vid : all;
+  const sorted = (l: District[], k: Year) => [...l].sort((p, q) => q[k] - p[k]);
+  const ranked = sorted(scoped, year);
+  const rows = ranked.filter((d) =>
+    d.name.toLowerCase().includes(query.trim().toLowerCase()),
   );
-  const value = (r: (typeof all)[number]) =>
-    metric === METRICS[0] ? r.v26 : metric === METRICS[1] ? r.v25 : r.shift;
-  const show = (v: number) => (metric === METRICS[2] ? signed(v) : `$${fmt(v, 2)}m`);
-  const ranked = [...scoped].sort((a, b) => value(b) - value(a));
-  const max = Math.max(0.0001, ...ranked.map((r) => Math.abs(value(r))));
-  const vid25 = sum(vid.map((r) => r.v25));
-  const vid26 = sum(vid.map((r) => r.v26));
-  const top = [...vid].sort((a, b) => b.v26 - a.v26)[0];
-  const byShift = [...vid].sort((a, b) => b.shift - a.shift);
-  const focus = all.find((r) => r.name === selected);
+  const rank = (d: District, k: Year) => all.filter((o) => o[k] > d[k]).length + 1;
+  const max = Math.max(...ranked.map((d) => Math.max(d.y25, d.y26)));
+  const pair = [a, b].map((n) => all.find((d) => d.name === n)!);
+  const names = all.map((d) => d.name);
+  const top = (l: District[]) => {
+    const list = sorted(l, year);
+    const parts = list.slice(0, 10).map((d) => ({ name: d.name, value: d[year] }));
+    if (list.length > 10)
+      parts.push({ name: "Others", value: add(list.slice(10), year) });
+    return parts;
+  };
+  const stateTotal = (k: Year) => add(all, k) + other[k];
 
-  const headers = ["District", "State rank 2025", "State rank 2026", "2026 YTD · USD m", "2025 · USD m", "Share 2025 %", "Share 2026 %", "Share change"];
-  const cells = scoped.map((r) => [r.name, r.rank25, r.rank26, r.v26, r.v25, r.share25, r.share26, r.shift]);
-  const sorted = [...cells].sort((a, b) =>
-    sort.col === 0
-      ? sort.dir * String(a[0]).localeCompare(String(b[0]))
-      : sort.dir * (Number(a[sort.col]) - Number(b[sort.col])),
-  );
+  const lines: [string, (l: District[]) => string][] = [
+    ["2025 (USD million)", (l) => fmt(add(l, "y25"))],
+    ["2026 YTD (USD million)", (l) => fmt(add(l, "y26"))],
+    ["2026 YTD as % of 2025", (l) => `${fmt(pace(l), 1)}%`],
+    [
+      "Share of districts’ total, 2025",
+      (l) => `${fmt(pct(add(l, "y25"), add(all, "y25")), 1)}%`,
+    ],
+    [
+      "Share of districts’ total, 2026",
+      (l) => `${fmt(pct(add(l, "y26"), add(all, "y26")), 1)}%`,
+    ],
+    [`Average per district, ${YEARS[year]}`, (l) => fmt(add(l, year) / l.length)],
+    ["Top district", (l) => sorted(l, year)[0].name],
+  ];
 
-  const downloadCSV = () => {
-    const csv = [headers, ...sorted.map((r) => r.map((v, i) => (i > 4 ? Number(v).toFixed(2) : v)))]
-      .map((r) => r.join(","))
+  const bars = (list: District[]) =>
+    list.map((d) => (
+      <div key={d.name}>
+        <p className="dp-note">{d.name}</p>
+        {(["y25", "y26"] as const).map((k, i) => (
+          <div
+            className="row"
+            key={k}
+            title={`${d.name}, ${YEARS[k]}: USD ${fmt(d[k])} million`}
+          >
+            <span>{YEARS[k]}</span>
+            <span className="stack">
+              <i
+                style={{
+                  width: `${pct(d[k], Math.max(max, ...list.map((o) => Math.max(o.y25, o.y26))))}%`,
+                  background: COLORS[i],
+                }}
+              />
+            </span>
+            <span>{fmt(d[k])}</span>
+          </div>
+        ))}
+      </div>
+    ));
+
+  const download = () => {
+    const csv = ["District,Region,2025 USD mn,2026 YTD USD mn,Share 2026 %"]
+      .concat(
+        rows.map((d) =>
+          [
+            d.name,
+            d.vid ? "Vidarbha" : "Rest of Maharashtra",
+            d.y25,
+            d.y26,
+            d.share,
+          ].join(","),
+        ),
+      )
       .join("\n");
     const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
-    link.download = "district-exports.csv";
+    link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    link.download = "district-exports-2025-2026.csv";
     link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    URL.revokeObjectURL(link.href);
   };
 
   return (
     <main className="dp">
-      <style>{CSS + EXTRA}</style>
-      <Header
-        kicker="TRADE · DISTRICT EXPORT PERFORMANCE"
-        title="District Exports"
-        description="Vidarbha's exports in 2025 and 2026 year-to-date, set against all of Maharashtra. Values are in USD million. 2026 YTD is a partial year."
-        period="2025–26"
-      />
-      {error && <p className="dp-empty">Unable to load export data: {error}</p>}
-      {!error && !data && <p className="dp-empty">Loading export data…</p>}
-      {data && (
-        <>
-          <div className="dp-kpis">
-            <Kpi label="Vidarbha exports · 2026 YTD" value={`$${fmt(vid26, 2)}m`} detail={`2025 full year: $${fmt(vid25, 2)}m`} />
-            <Kpi label="Vidarbha share of Maharashtra" value={`${fmt((vid26 / total26) * 100, 2)}%`} detail={`2025: ${fmt((vid25 / total25) * 100, 2)}%`} />
-            <Kpi label="Top Vidarbha exporter" value={top?.name ?? "—"} detail={top ? `${fmt((top.v26 / vid26) * 100, 1)}% of Vidarbha's YTD exports` : ""} />
-            <Kpi label="Districts gaining share" value={`${vid.filter((r) => r.shift > 0).length} of ${vid.length}`} detail="Vidarbha, share of state exports" />
-          </div>
+      <style>{CSS}</style>
+      <a className="dp-back" href="#/">
+        ← Back to VIA home
+      </a>
+      <header className="dp-hero">
+        <div>
+          <h1>District Exports</h1>
+          <p>
+            Vidarbha’s exports by district, compared with the rest of Maharashtra. Values
+            in USD million.
+          </p>
+        </div>
+        <div className="dp-period">
+          <b>2025–26</b>2026 is year to date
+        </div>
+      </header>
 
-          <VsState all={all} total26={total26} />
+      <Story all={all} />
 
-          <div className="dp-grid">
-            <aside className="dp-callout">
-              <h2>What changed</h2>
-              {byShift.length > 0 && (
-                <>
-                  <p>Biggest share gain: <strong>{byShift[0].name}</strong>, {signed(byShift[0].shift)}.</p>
-                  <p>Biggest share loss: <strong>{byShift[byShift.length - 1].name}</strong>, {signed(byShift[byShift.length - 1].shift)}.</p>
-                </>
-              )}
-              <p>Shares compare each period with its own state total, so they are more comparable than raw values. 2026 is still partial.</p>
-              <h3>Share change, Vidarbha districts</h3>
-              {byShift.map((r) => (
-                <Line key={r.name} label={r.name} value={Math.abs(r.shift)} max={Math.max(0.01, ...byShift.map((x) => Math.abs(x.shift)))} text={signed(r.shift)} color={r.shift < 0 ? "#e0766a" : "#e9b266"} />
-              ))}
-            </aside>
-            {focus && (
-              <section className="dp-card">
-                <label className="dx-pick">
-                  District profile
-                  <select value={selected} onChange={(e) => setSelected(e.target.value)}>
-                    {all.map((r) => <option key={r.name}>{r.name}</option>)}
-                  </select>
-                </label>
-                <div className="dx-stats">
-                  <Kpi label="2026 YTD" value={`$${fmt(focus.v26, 2)}m`} detail={`State rank ${focus.rank26}`} />
-                  <Kpi label="2025" value={`$${fmt(focus.v25, 2)}m`} detail={`State rank ${focus.rank25}`} />
-                  <Kpi label="Share of state" value={`${fmt(focus.share26, 2)}%`} detail={`${signed(focus.shift)} vs 2025`} />
-                  <Kpi label="YTD vs full 2025" value={`${fmt((focus.v26 / focus.v25) * 100, 1)}%`} detail="Partial year against full year" />
-                </div>
-                <h3>{focus.name}: export value</h3>
-                <Line label="2025" value={focus.v25} max={Math.max(focus.v25, focus.v26)} text={`$${fmt(focus.v25, 2)}m`} color="#9aaba6" />
-                <Line label="2026 YTD" value={focus.v26} max={Math.max(focus.v25, focus.v26)} text={`$${fmt(focus.v26, 2)}m`} color="#167c70" />
-                <h3>Compared with the average district</h3>
-                <Line label={focus.name} value={focus.v26} max={Math.max(focus.v26, sum(all.map((r) => r.v26)) / all.length)} text={`$${fmt(focus.v26, 2)}m`} color="#d98e2b" />
-                <Line label="State average" value={sum(all.map((r) => r.v26)) / all.length} max={Math.max(focus.v26, sum(all.map((r) => r.v26)) / all.length)} text={`$${fmt(sum(all.map((r) => r.v26)) / all.length, 2)}m`} color="#167c70" />
-              </section>
-            )}
-          </div>
-
-          <div className="dp-controls">
-            <Select label="Show" value={scope} onChange={setScope} options={["Vidarbha", "All Maharashtra"]} />
-            <Select label="Rank by" value={metric} onChange={setMetric} options={METRICS} />
-            <label>
-              Find district
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search district" />
-            </label>
-            <button className="dp-reset" onClick={() => { setScope("Vidarbha"); setMetric(METRICS[0]); setQuery(""); }}>
-              Reset filters
-            </button>
-          </div>
-
-          <section className="dp-card">
-            <h2>{metric} by district</h2>
-            <p>Select a district to open its profile. Vidarbha districts are orange in the state view.</p>
-            {ranked.length === 0 && <p className="dp-empty">No district matches your search.</p>}
-            <div className="dx-cols">
-            {ranked.map((r, i) => (
-              <button key={r.name} className={`dx-bar${r.name === selected ? " on" : ""}`} onClick={() => setSelected(r.name)}>
-                <span>{i + 1}. {r.name}</span>
-                <span className="dx-track">
-                  <i
-                    className={value(r) < 0 ? "down" : scope !== "Vidarbha" && r.vid ? "vid" : ""}
-                    style={{ width: `${(Math.abs(value(r)) / max) * 100}%` }}
-                  />
-                </span>
-                <b>{show(value(r))}</b>
-              </button>
+      <div className="dp-controls">
+        <label>
+          Year
+          <select value={year} onChange={(e) => setYear(e.target.value as Year)}>
+            {Object.entries(YEARS).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v}
+              </option>
             ))}
-            </div>
-            {metric === METRICS[2] && <p>Red bars are a loss of share.</p>}
-          </section>
+          </select>
+        </label>
+        <label>
+          Districts shown
+          <select value={scope} onChange={(e) => setScope(e.target.value)}>
+            <option value="vid">Vidarbha</option>
+            <option value="all">All Maharashtra</option>
+          </select>
+        </label>
+        <button
+          className="dp-reset"
+          onClick={() => {
+            setYear("y26");
+            setScope("vid");
+            setQuery("");
+          }}
+        >
+          Reset filters
+        </button>
+      </div>
 
-          <Charts all={all} statePace={(total26 / total25) * 100} />
+      <div className="dp-kpis">
+        <Kpi
+          label={`Vidarbha exports, ${YEARS[year]}`}
+          value={fmt(add(vid, year))}
+          detail="USD million"
+        />
+        <Kpi
+          label="Share of Maharashtra"
+          value={`${fmt(pct(add(vid, year), stateTotal(year)), 1)}%`}
+          detail={`State total USD ${fmt(stateTotal(year))} million`}
+        />
+        <Kpi
+          label="Top Vidarbha district"
+          value={sorted(vid, year)[0].name}
+          detail={`USD ${fmt(sorted(vid, year)[0][year])} million`}
+        />
+        <Kpi
+          label="2026 YTD vs 2025"
+          value={`${fmt(pace(vid), 1)}%`}
+          detail={`State ${fmt(pace(all), 1)}%`}
+        />
+      </div>
 
-          <section className="dp-card">
-            <div className="dp-card-head">
-              <h2>District export table</h2>
-              <button className="dp-reset" onClick={downloadCSV} disabled={!sorted.length}>Download CSV</button>
-            </div>
-            <div className="dp-table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    {headers.map((h, i) => (
-                      <th key={h}>
-                        <button className="dx-sort" onClick={() => setSort({ col: i, dir: sort.col === i ? -sort.dir : -1 })}>
-                          {h} {sort.col === i ? (sort.dir > 0 ? "↑" : "↓") : ""}
-                        </button>
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {sorted.map((r) => (
-                    <tr key={r[0]}>
-                      {r.map((v, i) => (
-                        <td key={i}>{i === 7 ? signed(Number(v)) : i > 2 ? fmt(Number(v), 2) : v}</td>
-                      ))}
-                    </tr>
+      <div className="two">
+        <Pie
+          title="Vidarbha vs rest"
+          note={`${YEARS[year]}, USD million`}
+          parts={[
+            { name: "Vidarbha", value: add(vid, year) },
+            { name: "Rest of Maharashtra", value: add(rest, year) },
+          ]}
+        />
+        <Pie
+          title="Inside Vidarbha"
+          note={`${YEARS[year]}, share by district`}
+          start="donut"
+          parts={sorted(vid, year).map((d) => ({ name: d.name, value: d[year] }))}
+        />
+        <Pie
+          title="State’s top 10 districts"
+          note={`${YEARS[year]}, with the others combined`}
+          start="bars"
+          parts={top(all)}
+        />
+        <Card
+          title="2026 progress against 2025"
+          note="100% means the 2025 figure has already been matched."
+        >
+          <div style={{ maxHeight: 520, overflow: "auto" }}>
+            {[...scoped]
+              .sort((p, q) => pace([q]) - pace([p]))
+              .map((d) => (
+                <div
+                  className="row"
+                  key={d.name}
+                  title={`${d.name}: ${fmt(pace([d]), 1)}%`}
+                >
+                  <span>{d.name}</span>
+                  <span className="stack">
+                    <i
+                      style={{
+                        width: `${Math.min(100, pace([d]))}%`,
+                        background: COLORS[pace([d]) >= 100 ? 1 : 0],
+                      }}
+                    />
+                  </span>
+                  <span>{fmt(pace([d]), 0)}%</span>
+                </div>
+              ))}
+          </div>
+          <p className="dp-note">Gold bars have passed 2025. Bars stop at 100%.</p>
+        </Card>
+      </div>
+
+      <Card
+        title="Vidarbha vs Maharashtra"
+        note="District-attributed exports. Unspecified exports are left out."
+      >
+        <div className="dp-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                {["Measure", "Vidarbha", "Rest of Maharashtra", "All districts"].map(
+                  (h) => (
+                    <th key={h}>{h}</th>
+                  ),
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              {lines.map(([name, f]) => (
+                <tr key={name}>
+                  <td>{name}</td>
+                  {[vid, rest, all].map((g, i) => (
+                    <td key={i}>{f(g)}</td>
                   ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="dp-note">
-              Source file: {data.metadata.source_file}. State totals include the Unspecified record; it is not ranked.
-              2025 share, share change and ranks are calculated on this page. 2026 share is as supplied.
-            </p>
-          </section>
-        </>
-      )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+
+      <Card title="Compare two districts" note="USD million, 2025 and 2026 YTD.">
+        <div className="dp-controls">
+          <Select label="First" value={a} onChange={setA} options={names} />
+          <Select label="Second" value={b} onChange={setB} options={names} />
+        </div>
+        {bars(a === b ? [pair[0]] : pair)}
+      </Card>
+
+      <Card
+        title="District table"
+        note="State rank is among 36 districts. A rank change can still move as 2026 fills in."
+      >
+        <div className="dp-controls">
+          <label>
+            Find district
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search district"
+            />
+          </label>
+          <button className="dp-reset" onClick={download} disabled={!rows.length}>
+            Download CSV
+          </button>
+        </div>
+        <div className="dp-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                {[
+                  "District",
+                  "2025",
+                  "2026 YTD",
+                  "Share 2026",
+                  "Rank 2025",
+                  "Rank 2026",
+                ].map((h) => (
+                  <th key={h}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((d) => (
+                <tr key={d.name}>
+                  <td>{d.name}</td>
+                  <td>{fmt(d.y25, 2)}</td>
+                  <td>{fmt(d.y26, 2)}</td>
+                  <td>{fmt(d.share, 2)}%</td>
+                  <td>{rank(d, "y25")}</td>
+                  <td>{rank(d, "y26")}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!rows.length && <div className="dp-empty">No district matches “{query}”.</div>}
+        </div>
+      </Card>
+
+      <p className="dp-foot">
+        Source: District-wise share of exports (District-wise_share_% Export.csv). The
+        source does not state the month up to which 2026 is counted.
+      </p>
     </main>
   );
 }
-
-const EXTRA = `
-.dx-cols{columns:2 440px;column-gap:28px}
-.dx-cols>*{break-inside:avoid}
-.dx-move{display:grid;grid-template-columns:1fr auto 100px;gap:12px;padding:5px 4px;border-bottom:1px solid #e4ebe6;font-weight:700;font-size:14px}
-.dx-move b{text-align:right}
-.dx-move .up{color:#167c70}
-.dx-move .down{color:#b4483c}
-.dx-columns{display:flex;gap:8px;overflow-x:auto}
-.dx-columns>div{flex:1;min-width:64px;display:grid;justify-items:center;gap:6px;font-size:13px;font-weight:700}
-.dx-columns>div>div{height:180px;display:flex;align-items:flex-end;gap:3px}
-.dx-columns i{width:18px;min-height:2px;border-radius:4px 4px 0 0;background:#9aaba6}
-.dx-columns i+i{background:#167c70}
-.dx-split{height:22px;background:#167c70;border-radius:99px;overflow:hidden;margin:10px 0}
-.dx-split i{display:block;height:100%;background:#d98e2b}
-.dx-gap{margin-top:14px}
-.dx-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr));gap:14px;margin-bottom:14px}
-.dx-two .dp-card{margin:0;min-width:0}
-.dx-track{position:relative}
-.dx-track em{position:absolute;top:0;bottom:0;width:3px;background:#172c2b}
-.dx-pair{margin-bottom:8px}
-.dx-pair .dx-bar{padding:2px 4px}
-.dx-check{display:flex;gap:8px;align-items:center;font-weight:700;margin:0 0 10px}
-.dx-donut{width:220px;height:220px;border-radius:50%;margin:16px auto;-webkit-mask:radial-gradient(circle,transparent 58px,#000 59px);mask:radial-gradient(circle,transparent 58px,#000 59px)}
-.dx-legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-weight:700;font-size:14px}
-.dx-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
-.dp-card{margin-bottom:14px}
-.dx-pick{display:grid;gap:4px;max-width:260px;font-weight:700;margin-bottom:12px}
-.dx-pick select{padding:8px;border-radius:8px;border:1px solid #dfe6e1}
-.dx-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.dx-stats .dp-kpi strong{font-size:22px;white-space:normal;overflow:visible;overflow-wrap:anywhere}
-.dx-bar{display:grid;grid-template-columns:minmax(90px,140px) 1fr minmax(96px,auto);gap:10px;align-items:center;width:100%;border:0;background:none;padding:6px 4px;text-align:left;color:inherit;font-size:14px;font-weight:700;border-radius:8px}
-.dx-bar:hover,.dx-bar.on{background:#eaf1ec}
-.dx-bar b{text-align:right}
-.dx-track{height:10px;background:#e4ebe6;border-radius:99px;overflow:hidden}
-.dx-track i{display:block;height:100%;background:#167c70}
-.dx-track i.vid{background:#d98e2b}
-.dx-track i.down{background:#b4483c}
-.dx-sort{background:none;border:0;padding:0;font:inherit;color:inherit;font-weight:700;white-space:nowrap}
-`;
