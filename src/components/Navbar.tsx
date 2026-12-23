@@ -18,8 +18,9 @@ const LINKS = [
 const CSS = `
 .nb{position:sticky;top:0;z-index:50;min-height:62px;display:flex;align-items:center;gap:20px;padding:0 max(16px,calc((100vw - 1380px)/2));background:#e5eae2;color:#16181c;border-bottom:1px solid #16181c}
 .nb a{color:inherit;text-decoration:none;white-space:nowrap}
-.nb-brand{font-family:"Bricolage Grotesque",sans-serif;display:flex;align-items:center;gap:9px;font-weight:500;font-size:12px}
-.nb-brand b{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#426bd0;color:#fff}
+.nb-brand{font-family:"Bricolage Grotesque",sans-serif;display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px;line-height:1.25}
+.nb-brand small{display:block;font-weight:500;font-size:11px;color:#4c535c}
+.nb-brand img{width:34px;height:34px;flex:none}
 .nb-links{display:flex;gap:2px;overflow-x:auto;margin-left:auto;padding:4px}
 .nb-links a{font-family:"Bricolage Grotesque",sans-serif;font-size:14.5px;font-weight:400;padding:6px 9px;color:#16181c}
 .nb-links a:hover{color:#2346c7}
@@ -36,7 +37,11 @@ export default function Navbar({ current }: { current: string }) {
     <nav className="nb" aria-label="Main navigation">
       <style>{CSS}</style>
       <a className="nb-brand" href="#/">
-        <b>V</b> by Bharatnomy
+        <img src={`${import.meta.env.BASE_URL}favicon.png`} alt="" width={34} height={34} />
+        <span>
+          Vidarbha Economic Outlook
+          <small>by Bharatnomy</small>
+        </span>
       </a>
       <button aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? "Close" : "Menu"}
