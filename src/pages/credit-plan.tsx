@@ -13,16 +13,16 @@ import { geoArea, geoMercator, geoPath } from "d3-geo";
 
 const CSS = String.raw`
 :root {
-  --cp-ink: #16181c;
-  --cp-muted: #67707b;
-  --cp-line: #e0e8e2;
-  --cp-paper: #fff;
-  --cp-bg: #f5f8f5;
-  --cp-teal: #2d4365;
-  --cp-deep: #16181c;
-  --cp-amber: #d9a21b;
-  --cp-sage: #9098a3;
-  --cp-blue: #67707c;
+  --cp-ink: light-dark(#16181c,#eef2f8);
+  --cp-muted: light-dark(#67707b,#b8c4d8);
+  --cp-line: light-dark(#e0e8e2,#2a3449);
+  --cp-paper: light-dark(#fff,#171d29);
+  --cp-bg: light-dark(#f5f8f5,#171d29);
+  --cp-teal: light-dark(#2d4365,#6199ef);
+  --cp-deep: light-dark(#16181c,#eef2f8);
+  --cp-amber: light-dark(#d9a21b,#efc661);
+  --cp-sage: light-dark(#9098a3,#98a6bf);
+  --cp-blue: light-dark(#67707c,#b8c4d8);
   --cp-radius: 17px;
 }
 * {
@@ -61,18 +61,18 @@ const CSS = String.raw`
 }
 .cp-nav a {
   font-size: 15px;
-  color: #656e7a;
+  color: light-dark(#656e7a,#b8c4d8);
   text-decoration: none;
   padding: 8px 10px;
   border-radius: 7px;
 }
 .cp-nav a:hover {
-  background: #eaf1ec;
+  background: light-dark(#eaf1ec,#202839);
   color: var(--cp-ink);
 }
 .cp-nav a.active {
-  background: #e2eee8;
-  color: #16181c;
+  background: light-dark(#e2eee8,#202839);
+  color: light-dark(#16181c,#eef2f8);
   font-weight: 750;
 }
 .cp-nav a:first-child {
@@ -110,7 +110,7 @@ const CSS = String.raw`
 .cp-hero p {
   font-size: 17px;
   line-height: 1.55;
-  color: #525962;
+  color: light-dark(#525962,#b8c4d8);
   max-width: 820px;
   margin: 0;
 }
@@ -122,16 +122,16 @@ const CSS = String.raw`
 }
 .cp-meta span,
 .cp-pill {
-  background: #eaf1ec;
-  border: 1px solid #dce7df;
+  background: light-dark(#eaf1ec,#202839);
+  border: 1px solid light-dark(#dce7df,#2a3449);
   border-radius: 99px;
   padding: 6px 10px;
   font-size: 13px;
-  color: #545b65;
+  color: light-dark(#545b65,#b8c4d8);
 }
 .cp-index {
   white-space: nowrap;
-  color: #9aa1aa;
+  color: light-dark(#9aa1aa,#98a6bf);
   font-size: 13px;
   letter-spacing: 0.15em;
   font-weight: 800;
@@ -147,7 +147,7 @@ const CSS = String.raw`
   font:
     600 14px "IBM Plex Sans",
     sans-serif;
-  color: #9aa1aa;
+  color: light-dark(#9aa1aa,#98a6bf);
 }
 .cp-filter {
   display: flex;
@@ -155,7 +155,7 @@ const CSS = String.raw`
   gap: 10px;
   flex-wrap: wrap;
   padding: 13px;
-  background: #f6f8f4;
+  background: light-dark(#f6f8f4,#171d29);
   border: 1px solid var(--cp-line);
   border-radius: 13px;
   margin: 0 0 14px;
@@ -170,14 +170,14 @@ const CSS = String.raw`
   font-size: 13px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #6f7884;
+  color: light-dark(#6f7884,#b8c4d8);
   font-weight: 850;
 }
 .cp-filter select,
 .cp-search-input {
-  border: 1px solid #dce5de;
-  background: #fbfcfa;
-  color: #16181c;
+  border: 1px solid light-dark(#dce5de,#2a3449);
+  background: light-dark(#fbfcfa,#171d29);
+  color: light-dark(#16181c,#eef2f8);
   border-radius: 8px;
   padding: 9px 10px;
   font-size: 14px;
@@ -191,9 +191,9 @@ const CSS = String.raw`
 .cp-search input {
   width: 100%;
   min-width: 170px;
-  border: 1px solid #dce5de;
-  background: #fbfcfa;
-  color: #16181c;
+  border: 1px solid light-dark(#dce5de,#2a3449);
+  background: light-dark(#fbfcfa,#171d29);
+  color: light-dark(#16181c,#eef2f8);
   border-radius: 8px;
   padding: 9px 10px;
   font-size: 14px;
@@ -206,8 +206,8 @@ const CSS = String.raw`
   right: 0;
   max-height: 190px;
   overflow: auto;
-  background: #f6f8f4;
-  border: 1px solid #dce5de;
+  background: light-dark(#f6f8f4,#171d29);
+  border: 1px solid light-dark(#dce5de,#2a3449);
   border-radius: 9px;
   padding: 5px;
   box-shadow: 0 12px 30px #183b3020;
@@ -221,16 +221,16 @@ const CSS = String.raw`
   border-radius: 6px;
   padding: 8px;
   font-size: 14px;
-  color: #16181c;
+  color: light-dark(#16181c,#eef2f8);
 }
 .cp-suggestions button:hover {
-  background: #edf4ef;
+  background: light-dark(#edf4ef,#202839);
 }
 .cp-reset,
 .cp-btn {
-  border: 1px solid #d5e1d9;
-  background: #f5f9f6;
-  color: #16181c;
+  border: 1px solid light-dark(#d5e1d9,#2a3449);
+  background: light-dark(#f5f9f6,#171d29);
+  color: light-dark(#16181c,#eef2f8);
   border-radius: 8px;
   padding: 9px 12px;
   font-size: 14px;
@@ -238,7 +238,7 @@ const CSS = String.raw`
 }
 .cp-reset:hover,
 .cp-btn:hover {
-  background: #e9f2ec;
+  background: light-dark(#e9f2ec,#202839);
   border-color: #a5abb3;
 }
 .cp-btn.primary {
@@ -247,7 +247,7 @@ const CSS = String.raw`
   color: #fff;
 }
 .cp-btn.primary:hover {
-  background: #16181c;
+  background: light-dark(#16181c,#1b2a4d);
 }
 .cp-kpis {
   display: grid;
@@ -256,7 +256,7 @@ const CSS = String.raw`
   margin: 0 0 15px;
 }
 .cp-kpi {
-  background: #f6f8f4;
+  background: light-dark(#f6f8f4,#171d29);
   border: 1px solid var(--cp-line);
   border-radius: 13px;
   padding: 14px 16px;
@@ -269,7 +269,7 @@ const CSS = String.raw`
 .cp-kpi span {
   font-size: 13px;
   font-weight: 750;
-  color: #6f7986;
+  color: light-dark(#6f7986,#b8c4d8);
 }
 .cp-kpi strong {
   font:
@@ -282,17 +282,17 @@ const CSS = String.raw`
 }
 .cp-kpi small {
   font-size: 13px;
-  color: #868f9a;
+  color: light-dark(#868f9a,#b8c4d8);
   line-height: 1.4;
 }
 .cp-kpi.amber strong {
-  color: #a87434;
+  color: light-dark(#a87434,#efb061);
 }
 .cp-kpi.ink strong {
   color: var(--cp-ink);
 }
 .cp-kpi.sage strong {
-  color: #555c65;
+  color: light-dark(#555c65,#b8c4d8);
 }
 .cp-grid-hero {
   display: grid;
@@ -302,7 +302,7 @@ const CSS = String.raw`
   align-items: stretch;
 }
 .cp-card {
-  background: #f6f8f4;
+  background: light-dark(#f6f8f4,#171d29);
   border: 1px solid var(--cp-line);
   border-radius: var(--cp-radius);
   padding: 20px;
@@ -326,7 +326,7 @@ const CSS = String.raw`
 .cp-card-head p {
   font-size: 14px;
   line-height: 1.55;
-  color: #6f7884;
+  color: light-dark(#6f7884,#b8c4d8);
   margin: 0;
   max-width: 620px;
 }
@@ -334,12 +334,12 @@ const CSS = String.raw`
   white-space: nowrap;
 }
 .cp-select {
-  border: 1px solid #dce5de;
-  background: #fbfcfa;
+  border: 1px solid light-dark(#dce5de,#2a3449);
+  background: light-dark(#fbfcfa,#171d29);
   border-radius: 8px;
   padding: 8px 10px;
   font-size: 14px;
-  color: #16181c;
+  color: light-dark(#16181c,#eef2f8);
   max-width: 100%;
 }
 .cp-segmented {
@@ -349,9 +349,9 @@ const CSS = String.raw`
   margin: 0 0 12px;
 }
 .cp-segmented button {
-  border: 1px solid #dce5de;
-  background: #f6f8f4;
-  color: #5f6772;
+  border: 1px solid light-dark(#dce5de,#2a3449);
+  background: light-dark(#f6f8f4,#171d29);
+  color: light-dark(#5f6772,#b8c4d8);
   border-radius: 99px;
   padding: 6px 10px;
   font-size: 13px;
@@ -380,14 +380,14 @@ const CSS = String.raw`
 }
 .cp-rank-row:hover,
 .cp-rank-row.selected {
-  background: #f0f6f2;
-  border-color: #d4e5da;
+  background: light-dark(#f0f6f2,#202839);
+  border-color: light-dark(#d4e5da,#2a3449);
 }
 .cp-rank-num {
   font:
     500 9px "IBM Plex Sans",
     monospace;
-  color: #9aa1aa;
+  color: light-dark(#9aa1aa,#98a6bf);
 }
 .cp-rank-name {
   font-size: 14px;
@@ -397,7 +397,7 @@ const CSS = String.raw`
 .cp-track {
   height: 11px;
   border-radius: 99px;
-  background: #edf2ee;
+  background: light-dark(#edf2ee,#202839);
   overflow: hidden;
 }
 .cp-track i {
@@ -413,23 +413,23 @@ const CSS = String.raw`
     500 9px "IBM Plex Sans",
     monospace;
   text-align: right;
-  color: #464c54;
+  color: light-dark(#464c54,#b8c4d8);
   white-space: nowrap;
 }
 .cp-foot {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  border-top: 1px solid #edf1ee;
+  border-top: 1px solid light-dark(#edf1ee,#2a3449);
   padding-top: 9px;
   margin-top: 10px;
   font-size: 13px;
-  color: #868f9a;
+  color: light-dark(#868f9a,#b8c4d8);
 }
 .cp-story-hero {
-  background: #16181c;
+  background: light-dark(#16181c,#1b2a4d);
   color: #fff;
-  border-color: #16181c;
+  border-color: light-dark(#16181c,#4a5874);
   display: flex;
   flex-direction: column;
 }
@@ -475,8 +475,8 @@ const CSS = String.raw`
 }
 .cp-story-foot {
   margin-top: auto;
-  background: #f1f6f1;
-  color: #16181c;
+  background: light-dark(#f1f6f1,#202839);
+  color: light-dark(#16181c,#eef2f8);
   border-radius: 9px;
   padding: 11px 12px;
 }
@@ -506,7 +506,7 @@ const CSS = String.raw`
 }
 .cp-map-controls span {
   font-size: 13px;
-  color: #707a87;
+  color: light-dark(#707a87,#b8c4d8);
 }
 .cp-map {
   display: block;
@@ -520,7 +520,7 @@ const CSS = String.raw`
   outline: none;
 }
 .cp-map-district path {
-  stroke: #fff;
+  stroke: light-dark(#fff,#2a3449);
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
   transition:
@@ -530,7 +530,7 @@ const CSS = String.raw`
 .cp-map-district:hover path,
 .cp-map-district:focus path,
 .cp-map-district.selected path {
-  stroke: #16181c;
+  stroke: light-dark(#16181c,#4a5874);
   stroke-width: 3;
 }
 .cp-map-district text {
@@ -539,8 +539,8 @@ const CSS = String.raw`
     Inter,
     sans-serif;
   text-anchor: middle;
-  fill: #16181c;
-  stroke: #fff;
+  fill: light-dark(#16181c,#eef2f8);
+  stroke: light-dark(#fff,#2a3449);
   stroke-width: 3;
   paint-order: stroke;
   pointer-events: none;
@@ -551,8 +551,8 @@ const CSS = String.raw`
   gap: 10px;
   align-items: center;
   font-size: 13px;
-  color: #7f8995;
-  border-top: 1px solid #edf1ee;
+  color: light-dark(#7f8995,#b8c4d8);
+  border-top: 1px solid light-dark(#edf1ee,#2a3449);
   padding-top: 9px;
   margin-top: 3px;
 }
@@ -561,11 +561,11 @@ const CSS = String.raw`
   flex: 1;
   max-width: 190px;
   border-radius: 99px;
-  background: linear-gradient(90deg, #e8f1ec, #2d4365);
+  background: linear-gradient(90deg, light-dark(#e8f1ec,#202839), light-dark(#2d4365,#6199ef));
 }
 .cp-profile {
-  background: #f0f5f1;
-  border-color: #e0e9e2;
+  background: light-dark(#f0f5f1,#202839);
+  border-color: light-dark(#e0e9e2,#2a3449);
 }
 .cp-profile-top {
   display: flex;
@@ -582,14 +582,14 @@ const CSS = String.raw`
 }
 .cp-profile-top span {
   font-size: 13px;
-  background: #f6f8f4;
-  border: 1px solid #dce7df;
+  background: light-dark(#f6f8f4,#171d29);
+  border: 1px solid light-dark(#dce7df,#2a3449);
   border-radius: 99px;
   padding: 6px 8px;
-  color: #6e7783;
+  color: light-dark(#6e7783,#b8c4d8);
 }
 .cp-profile-focus {
-  background: #16181c;
+  background: light-dark(#16181c,#1b2a4d);
   color: #fff;
   border-radius: 11px;
   padding: 13px 14px;
@@ -617,13 +617,13 @@ const CSS = String.raw`
   margin: 13px 0;
 }
 .cp-profile-grid div {
-  border-bottom: 1px solid #d9e3dc;
+  border-bottom: 1px solid light-dark(#d9e3dc,#2a3449);
   padding: 0 0 8px;
 }
 .cp-profile-grid span {
   display: block;
   font-size: 13px;
-  color: #6e7884;
+  color: light-dark(#6e7884,#b8c4d8);
   margin-bottom: 3px;
 }
 .cp-profile-grid b {
@@ -633,7 +633,7 @@ const CSS = String.raw`
 .cp-profile-note {
   font-size: 13px;
   line-height: 1.55;
-  color: #6e7783;
+  color: light-dark(#6e7783,#b8c4d8);
   margin: 0;
 }
 .cp-section {
@@ -656,7 +656,7 @@ const CSS = String.raw`
 .cp-section-intro p {
   font-size: 14px;
   line-height: 1.5;
-  color: #737d8a;
+  color: light-dark(#737d8a,#b8c4d8);
   max-width: 480px;
   margin: 0;
 }
@@ -677,7 +677,7 @@ const CSS = String.raw`
   align-items: center;
   gap: 5px;
   font-size: 13px;
-  color: #6e7783;
+  color: light-dark(#6e7783,#b8c4d8);
 }
 .cp-legend i {
   width: 9px;
@@ -698,11 +698,11 @@ const CSS = String.raw`
 .cp-contrib-row label {
   font-size: 13px;
   font-weight: 700;
-  color: #515760;
+  color: light-dark(#515760,#b8c4d8);
 }
 .cp-contrib-track {
   height: 12px;
-  background: #edf2ee;
+  background: light-dark(#edf2ee,#202839);
   border-radius: 99px;
   overflow: hidden;
   display: flex;
@@ -716,7 +716,7 @@ const CSS = String.raw`
   font:
     500 9px "IBM Plex Sans",
     monospace;
-  color: #545b64;
+  color: light-dark(#545b64,#b8c4d8);
 }
 .cp-mix-list {
   display: grid;
@@ -737,8 +737,8 @@ const CSS = String.raw`
 }
 .cp-mix-row:hover,
 .cp-mix-row.selected {
-  background: #f0f6f2;
-  border-color: #d4e5da;
+  background: light-dark(#f0f6f2,#202839);
+  border-color: light-dark(#d4e5da,#2a3449);
 }
 .cp-mix-name {
   font-size: 13px;
@@ -748,7 +748,7 @@ const CSS = String.raw`
   height: 13px;
   border-radius: 99px;
   overflow: hidden;
-  background: #edf2ee;
+  background: light-dark(#edf2ee,#202839);
 }
 .cp-mix-track i {
   height: 100%;
@@ -760,7 +760,7 @@ const CSS = String.raw`
     500 8px "IBM Plex Sans",
     monospace;
   text-align: right;
-  color: #5d6570;
+  color: light-dark(#5d6570,#b8c4d8);
   white-space: nowrap;
 }
 .cp-lollipop-list {
@@ -782,8 +782,8 @@ const CSS = String.raw`
 }
 .cp-lollipop:hover,
 .cp-lollipop.selected {
-  background: #f0f6f2;
-  border-color: #d4e5da;
+  background: light-dark(#f0f6f2,#202839);
+  border-color: light-dark(#d4e5da,#2a3449);
 }
 .cp-lolli-track {
   height: 20px;
@@ -796,7 +796,7 @@ const CSS = String.raw`
   right: 0;
   top: 9px;
   height: 1px;
-  background: #dfe8e1;
+  background: light-dark(#dfe8e1,#202839);
 }
 .cp-lolli-track i {
   position: absolute;
@@ -814,7 +814,7 @@ const CSS = String.raw`
   width: 9px;
   height: 9px;
   background: var(--cp-teal);
-  border: 2px solid #fff;
+  border: 2px solid light-dark(#fff,#2a3449);
   border-radius: 50%;
   box-shadow: 0 0 0 1px var(--cp-teal);
 }
@@ -823,17 +823,17 @@ const CSS = String.raw`
     500 8px "IBM Plex Sans",
     monospace;
   text-align: right;
-  color: #545b64;
+  color: light-dark(#545b64,#b8c4d8);
 }
 .cp-group-list {
   display: grid;
   gap: 10px;
 }
 .cp-group-row {
-  border: 1px solid #e6ede7;
+  border: 1px solid light-dark(#e6ede7,#2a3449);
   border-radius: 10px;
   padding: 10px;
-  background: #fcfdfb;
+  background: light-dark(#fcfdfb,#171d29);
 }
 .cp-group-title {
   display: flex;
@@ -846,7 +846,7 @@ const CSS = String.raw`
 }
 .cp-group-title small {
   font-size: 13px;
-  color: #7f8995;
+  color: light-dark(#7f8995,#b8c4d8);
   font-weight: 600;
 }
 .cp-group-line {
@@ -858,7 +858,7 @@ const CSS = String.raw`
 }
 .cp-group-line label {
   font-size: 13px;
-  color: #68717c;
+  color: light-dark(#68717c,#b8c4d8);
 }
 .cp-group-line .cp-track {
   height: 8px;
@@ -868,7 +868,7 @@ const CSS = String.raw`
     500 8px "IBM Plex Sans",
     monospace;
   text-align: right;
-  color: #545b64;
+  color: light-dark(#545b64,#b8c4d8);
 }
 .cp-division {
   display: grid;
@@ -887,13 +887,13 @@ const CSS = String.raw`
   display: block;
   font-size: 13px;
   line-height: 1.35;
-  color: #808995;
+  color: light-dark(#808995,#b8c4d8);
   font-weight: 600;
   margin-top: 3px;
 }
 .cp-division-track {
   height: 18px;
-  background: #edf2ee;
+  background: light-dark(#edf2ee,#202839);
   border-radius: 99px;
   overflow: hidden;
 }
@@ -911,7 +911,7 @@ const CSS = String.raw`
 }
 .cp-division-foot {
   font-size: 13px;
-  color: #838c98;
+  color: light-dark(#838c98,#b8c4d8);
   line-height: 1.5;
   margin-top: 10px;
 }
@@ -919,15 +919,15 @@ const CSS = String.raw`
   height: 290px;
   position: relative;
   margin: 8px 8px 27px 30px;
-  border-left: 1px solid #ccd8d0;
-  border-bottom: 1px solid #ccd8d0;
+  border-left: 1px solid light-dark(#ccd8d0,#2a3449);
+  border-bottom: 1px solid light-dark(#ccd8d0,#2a3449);
   background: linear-gradient(
       90deg,
       transparent 49.7%,
-      #edf1ee 50%,
+      light-dark(#edf1ee,#202839) 50%,
       transparent 50.3%
     ),
-    linear-gradient(180deg, transparent 49.7%, #edf1ee 50%, transparent 50.3%);
+    linear-gradient(180deg, transparent 49.7%, light-dark(#edf1ee,#202839) 50%, transparent 50.3%);
 }
 .cp-scatter .vmedian,
 .cp-scatter .hmedian {
@@ -954,7 +954,7 @@ const CSS = String.raw`
   letter-spacing: 0.06em;
   text-transform: uppercase;
   font-weight: 800;
-  color: #989fa9;
+  color: light-dark(#989fa9,#98a6bf);
   pointer-events: none;
   max-width: 42%;
 }
@@ -980,7 +980,7 @@ const CSS = String.raw`
   position: absolute;
   z-index: 2;
   transform: translate(-50%, 50%);
-  border: 2px solid #fff;
+  border: 2px solid light-dark(#fff,#2a3449);
   border-radius: 50%;
   background: var(--cp-teal);
   box-shadow: 0 2px 8px #173f3930;
@@ -1001,7 +1001,7 @@ const CSS = String.raw`
 }
 .cp-axis {
   font-size: 13px;
-  color: #6f7986;
+  color: light-dark(#6f7986,#b8c4d8);
   text-align: center;
   margin-top: 6px;
 }
@@ -1011,12 +1011,12 @@ const CSS = String.raw`
   top: 50%;
   transform: translateY(-50%) rotate(-90deg);
   font-size: 13px;
-  color: #6f7986;
+  color: light-dark(#6f7986,#b8c4d8);
   white-space: nowrap;
 }
 .cp-guided {
-  background: #16181c;
-  border: 1px solid #16181c;
+  background: light-dark(#16181c,#1b2a4d);
+  border: 1px solid light-dark(#16181c,#4a5874);
   border-radius: 16px;
   padding: 20px;
   color: #fff;
@@ -1063,9 +1063,9 @@ const CSS = String.raw`
   color: #c1d6cb;
 }
 .cp-guided-actions .cp-btn {
-  background: #f8fbf8;
-  color: #16181c;
-  border-color: #f8fbf8;
+  background: light-dark(#f8fbf8,#171d29);
+  color: light-dark(#16181c,#eef2f8);
+  border-color: light-dark(#f8fbf8,#2a3449);
 }
 .cp-story-grid {
   display: grid;
@@ -1073,7 +1073,7 @@ const CSS = String.raw`
   gap: 11px;
 }
 .cp-story-item {
-  background: #f6f8f4;
+  background: light-dark(#f6f8f4,#171d29);
   border: 1px solid var(--cp-line);
   border-radius: 13px;
   padding: 15px;
@@ -1103,7 +1103,7 @@ const CSS = String.raw`
 .cp-story-item p {
   font-size: 13px;
   line-height: 1.55;
-  color: #6f7884;
+  color: light-dark(#6f7884,#b8c4d8);
   margin: 0;
 }
 .cp-compare-picker {
@@ -1113,9 +1113,9 @@ const CSS = String.raw`
   margin: 7px 0 13px;
 }
 .cp-compare-picker button {
-  border: 1px solid #dce5de;
-  background: #f6f8f4;
-  color: #5f6772;
+  border: 1px solid light-dark(#dce5de,#2a3449);
+  background: light-dark(#f6f8f4,#171d29);
+  color: light-dark(#5f6772,#b8c4d8);
   border-radius: 99px;
   padding: 6px 9px;
   font-size: 13px;
@@ -1127,7 +1127,7 @@ const CSS = String.raw`
 }
 .cp-table-wrap {
   overflow: auto;
-  border: 1px solid #e6ece7;
+  border: 1px solid light-dark(#e6ece7,#2a3449);
   border-radius: 10px;
 }
 .cp-table {
@@ -1138,14 +1138,14 @@ const CSS = String.raw`
 }
 .cp-table th,
 .cp-table td {
-  border-bottom: 1px solid #e8ede9;
+  border-bottom: 1px solid light-dark(#e8ede9,#2a3449);
   padding: 9px 10px;
   text-align: right;
   white-space: nowrap;
 }
 .cp-table th {
-  background: #f6f9f6;
-  color: #6a7480;
+  background: light-dark(#f6f9f6,#171d29);
+  color: light-dark(#6a7480,#b8c4d8);
   font-size: 13px;
 }
 .cp-table th:first-child,
@@ -1154,7 +1154,7 @@ const CSS = String.raw`
   font-weight: 750;
 }
 .cp-table tbody tr:hover {
-  background: #f4f8f4;
+  background: light-dark(#f4f8f4,#171d29);
 }
 .cp-table th button {
   border: 0;
@@ -1180,11 +1180,11 @@ const CSS = String.raw`
 }
 .cp-toolbar input,
 .cp-toolbar select {
-  border: 1px solid #dce5de;
-  background: #fbfcfa;
+  border: 1px solid light-dark(#dce5de,#2a3449);
+  background: light-dark(#fbfcfa,#171d29);
   border-radius: 8px;
   padding: 9px 10px;
-  color: #16181c;
+  color: light-dark(#16181c,#eef2f8);
   font-size: 13px;
 }
 .cp-toolbar input {
@@ -1193,11 +1193,11 @@ const CSS = String.raw`
 }
 .cp-toolbar small {
   font-size: 13px;
-  color: #7f8995;
+  color: light-dark(#7f8995,#b8c4d8);
   margin-left: auto;
 }
 .cp-source {
-  background: #f6f8f4;
+  background: light-dark(#f6f8f4,#171d29);
   border: 1px solid var(--cp-line);
   border-radius: 12px;
   padding: 14px 16px;
@@ -1206,20 +1206,20 @@ const CSS = String.raw`
 .cp-source summary {
   font-size: 14px;
   font-weight: 800;
-  color: #505760;
+  color: light-dark(#505760,#b8c4d8);
   cursor: pointer;
 }
 .cp-source-content {
   padding-top: 10px;
   font-size: 13px;
   line-height: 1.65;
-  color: #747d8a;
+  color: light-dark(#747d8a,#b8c4d8);
 }
 .cp-source-content p {
   margin: 5px 0;
 }
 .cp-source-content b {
-  color: #494f57;
+  color: light-dark(#494f57,#b8c4d8);
 }
 .cp-footer {
   display: flex;
@@ -1228,26 +1228,26 @@ const CSS = String.raw`
   padding: 15px 2px;
   border-top: 1px solid var(--cp-line);
   font-size: 13px;
-  color: #838c98;
+  color: light-dark(#838c98,#b8c4d8);
 }
 .cp-footer a {
   text-decoration: none;
-  color: #4f565f;
+  color: light-dark(#4f565f,#b8c4d8);
   font-weight: 750;
 }
 .cp-note {
   font-size: 13px;
   line-height: 1.55;
-  color: #808995;
+  color: light-dark(#808995,#b8c4d8);
   margin-top: 9px;
 }
 .cp-empty {
   padding: 18px;
   text-align: center;
-  color: #7f8995;
+  color: light-dark(#7f8995,#b8c4d8);
   font-size: 14px;
-  background: #f8faf8;
-  border: 1px dashed #dce5de;
+  background: light-dark(#f8faf8,#171d29);
+  border: 1px dashed light-dark(#dce5de,#2a3449);
   border-radius: 9px;
 }
 @media (max-width: 1050px) {
@@ -1464,10 +1464,10 @@ const DIVISION: Record<District, Division> = {
   Wardha: "Nagpur",
 };
 const COLORS: Record<string, string> = {
-  total_credit: "#2d4365",
-  nfs: "#89919c",
-  ops: "#d9a21b",
-  nps: "#67707c",
+  total_credit: "light-dark(#2d4365,#6199ef)",
+  nfs: "light-dark(#89919c,#b8c4d8)",
+  ops: "light-dark(#d9a21b,#efc661)",
+  nps: "light-dark(#67707c,#b8c4d8)",
 };
 const COMPONENTS: {
   key: "total_credit" | "nfs" | "ops" | "nps";
@@ -1742,7 +1742,7 @@ export default function Page() {
   const mapMax = Math.max(1, ...mapVals);
   const mapMin = Math.min(0, ...mapVals);
   const fillFor = (r: CreditRecord | undefined) => {
-    if (!r || !Number.isFinite(metricValue(r, mapMetric))) return "#edf1ee";
+    if (!r || !Number.isFinite(metricValue(r, mapMetric))) return "light-dark(#edf1ee,#202839)";
     const ratio = (metricValue(r, mapMetric) - mapMin) / (mapMax - mapMin || 1);
     return `rgba(22,124,112,${0.12 + ratio * 0.76})`;
   };
@@ -1956,7 +1956,7 @@ export default function Page() {
     : 0;
 
   return (
-    <main className="cp-page" style={{ "--cp-accent": "#2d4365" } as CSSProperties}>
+    <main className="cp-page" style={{ "--cp-accent": "light-dark(#2d4365,#6199ef)" } as CSSProperties}>
       <style>{CSS}</style>
 
       <header className="cp-hero">
@@ -2123,7 +2123,7 @@ export default function Page() {
                     <i
                       style={{
                         width: `${Math.max(1, (v / rankMax) * 100)}%`,
-                        background: rankMode === "Bottom 5" ? "#d9a21b" : "#2d4365",
+                        background: rankMode === "Bottom 5" ? "light-dark(#d9a21b,#efc661)" : "light-dark(#2d4365,#6199ef)",
                       }}
                     />
                   </span>
@@ -2252,7 +2252,7 @@ export default function Page() {
                     <title>
                       {label}: {metricFormat(mapMetric, v)}
                     </title>
-                    <path d={f.d} fill={active ? fillFor(row) : "#f1f3f1"} />
+                    <path d={f.d} fill={active ? fillFor(row) : "light-dark(#f1f3f1,#202839)"} />
                     <text x={f.cx} y={f.cy}>
                       {label}
                     </text>
@@ -2470,11 +2470,11 @@ export default function Page() {
             </div>
             <div className="cp-legend">
               <span>
-                <i style={{ background: "#2d4365" }} />
+                <i style={{ background: "light-dark(#2d4365,#6199ef)" }} />
                 Priority sector
               </span>
               <span>
-                <i style={{ background: "#67707c" }} />
+                <i style={{ background: "light-dark(#67707c,#b8c4d8)" }} />
                 NPS
               </span>
             </div>
@@ -2503,7 +2503,7 @@ export default function Page() {
                     <div className="cp-group-line">
                       <label>NPS</label>
                       <span className="cp-track">
-                        <i style={{ width: `${r.nps_share}%`, background: "#67707c" }} />
+                        <i style={{ width: `${r.nps_share}%`, background: "light-dark(#67707c,#b8c4d8)" }} />
                       </span>
                       <b>{pct(r.nps_share)}</b>
                     </div>
@@ -2585,7 +2585,7 @@ export default function Page() {
                     <i
                       style={{
                         width: `${(d.plan / divisionMax) * 100}%`,
-                        background: d.name === "Nagpur" ? "#2d4365" : "#d9a21b",
+                        background: d.name === "Nagpur" ? "light-dark(#2d4365,#6199ef)" : "light-dark(#d9a21b,#efc661)",
                       }}
                     />
                   </span>
@@ -2609,11 +2609,11 @@ export default function Page() {
             </div>
             <div className="cp-legend">
               <span>
-                <i style={{ background: "#2d4365" }} />
+                <i style={{ background: "light-dark(#2d4365,#6199ef)" }} />
                 Priority sector
               </span>
               <span>
-                <i style={{ background: "#67707c" }} />
+                <i style={{ background: "light-dark(#67707c,#b8c4d8)" }} />
                 NPS
               </span>
             </div>
@@ -2629,13 +2629,13 @@ export default function Page() {
                   <i
                     style={{
                       width: `${(d.priority / (d.plan || 1)) * 100}%`,
-                      background: "#2d4365",
+                      background: "light-dark(#2d4365,#6199ef)",
                     }}
                   />
                   <i
                     style={{
                       width: `${(d.nps / (d.plan || 1)) * 100}%`,
-                      background: "#67707c",
+                      background: "light-dark(#67707c,#b8c4d8)",
                     }}
                   />
                 </div>
@@ -3014,7 +3014,7 @@ export default function Page() {
                     onClick={() => chooseDistrict(r.district)}
                     style={{
                       cursor: "pointer",
-                      background: selected === r.district ? "#edf5f0" : undefined,
+                      background: selected === r.district ? "light-dark(#edf5f0,#202839)" : undefined,
                     }}
                   >
                     <td>{r.district}</td>

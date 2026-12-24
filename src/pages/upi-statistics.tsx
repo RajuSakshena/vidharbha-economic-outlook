@@ -6,7 +6,7 @@ const CSS = String.raw`
   max-width: 1380px;
   margin: 0 auto;
   padding: 25px 26px 60px;
-  color: #16181c;
+  color: light-dark(#16181c,#eef2f8);
   font-family: "IBM Plex Sans", Inter, system-ui, sans-serif;
 }
 .dp * {
@@ -28,7 +28,7 @@ const CSS = String.raw`
   align-items: center;
   gap: 7px;
   text-decoration: none;
-  color: #626a75;
+  color: light-dark(#626a75,#b8c4d8);
   font-size: 14px;
   font-weight: 750;
   margin: 4px 0 18px;
@@ -39,14 +39,14 @@ const CSS = String.raw`
   align-items: flex-end;
   gap: 24px;
   padding: 8px 0 22px;
-  border-bottom: 1px solid #dfe8e1;
+  border-bottom: 1px solid light-dark(#dfe8e1,#2a3449);
 }
 .dp-kicker {
   font-size: 13px;
   font-weight: 850;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #2e4568;
+  color: light-dark(#2e4568,#619aef);
 }
 .dp h1 {
   font:
@@ -54,25 +54,25 @@ const CSS = String.raw`
     sans-serif;
   letter-spacing: -0.02em;
   margin: 9px 0;
-  color: #16181c;
+  color: light-dark(#16181c,#eef2f8);
 }
 .dp-hero p {
   font-size: 16px;
   line-height: 1.7;
-  color: #646c77;
+  color: light-dark(#646c77,#b8c4d8);
   max-width: 760px;
   margin: 0;
 }
 .dp-period {
   min-width: 135px;
   text-align: right;
-  color: #7d8793;
+  color: light-dark(#7d8793,#b8c4d8);
   font-size: 13px;
   line-height: 1.5;
 }
 .dp-period b {
   display: block;
-  color: #2d4365;
+  color: light-dark(#2d4365,#6199ef);
   font:
     800 26px/1.1 "Bricolage Grotesque",
     sans-serif;
@@ -84,15 +84,15 @@ const CSS = String.raw`
   gap: 10px;
   flex-wrap: wrap;
   padding: 13px;
-  background: #f6f8f4;
-  border: 1px solid #dfe8e1;
+  background: light-dark(#f6f8f4,#171d29);
+  border: 1px solid light-dark(#dfe8e1,#2a3449);
   border-radius: 13px;
   margin: 15px 0;
 }
 .dp-controls label {
   display: grid;
   gap: 5px;
-  color: #6e7884;
+  color: light-dark(#6e7884,#b8c4d8);
   font-size: 13px;
   font-weight: 850;
   letter-spacing: 0.1em;
@@ -101,18 +101,18 @@ const CSS = String.raw`
 .dp-controls select,
 .dp-controls input {
   min-width: 150px;
-  border: 1px solid #dce5de;
+  border: 1px solid light-dark(#dce5de,#2a3449);
   border-radius: 8px;
   padding: 9px 10px;
-  background: #fbfcfa;
-  color: #16181c;
+  background: light-dark(#fbfcfa,#171d29);
+  color: light-dark(#16181c,#eef2f8);
   font-size: 14px;
 }
 .dp-reset {
   margin-left: auto;
-  border: 1px solid #d5e1d9;
-  background: #f4f8f5;
-  color: #16181c;
+  border: 1px solid light-dark(#d5e1d9,#2a3449);
+  background: light-dark(#f4f8f5,#171d29);
+  color: light-dark(#16181c,#eef2f8);
   border-radius: 8px;
   padding: 9px 12px;
   font-size: 14px;
@@ -126,8 +126,8 @@ const CSS = String.raw`
 }
 .dp-kpi,
 .dp-card {
-  background: #f6f8f4;
-  border: 1px solid #dfe8e1;
+  background: light-dark(#f6f8f4,#171d29);
+  border: 1px solid light-dark(#dfe8e1,#2a3449);
   border-radius: 15px;
   padding: 16px;
   min-width: 0;
@@ -137,14 +137,14 @@ const CSS = String.raw`
   display: block;
   font-size: 13px;
   font-weight: 750;
-  color: #6f7884;
+  color: light-dark(#6f7884,#b8c4d8);
 }
 .dp-kpi strong {
   display: block;
   font:
     800 clamp(22px, 2.4vw, 32px) / 1.1 "Bricolage Grotesque",
     sans-serif;
-  color: #16181c;
+  color: light-dark(#16181c,#eef2f8);
   margin: 8px 0 5px;
   white-space: nowrap;
   overflow: hidden;
@@ -153,7 +153,7 @@ const CSS = String.raw`
 .dp-kpi small {
   font-size: 13px;
   line-height: 1.4;
-  color: #88919c;
+  color: light-dark(#88919c,#b8c4d8);
 }
 .dp-grid {
   display: grid;
@@ -173,12 +173,12 @@ const CSS = String.raw`
     800 26px/1 "Bricolage Grotesque",
     sans-serif;
   margin: 5px 0 7px;
-  color: #16181c;
+  color: light-dark(#16181c,#eef2f8);
 }
 .dp-card-head p {
   font-size: 14px;
   line-height: 1.5;
-  color: #747e8b;
+  color: light-dark(#747e8b,#b8c4d8);
   margin: 0;
   max-width: 650px;
 }
@@ -187,13 +187,13 @@ const CSS = String.raw`
   font-weight: 850;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: #2e4568;
+  color: light-dark(#2e4568,#619aef);
 }
 .dp-pill {
   display: inline-block;
-  border: 1px solid #dce7df;
-  background: #edf4ef;
-  color: #606872;
+  border: 1px solid light-dark(#dce7df,#2a3449);
+  background: light-dark(#edf4ef,#202839);
+  color: light-dark(#606872,#b8c4d8);
   border-radius: 99px;
   padding: 5px 9px;
   font-size: 13px;
@@ -219,7 +219,7 @@ const CSS = String.raw`
 }
 .dp-track {
   height: 12px;
-  background: #edf2ee;
+  background: light-dark(#edf2ee,#202839);
   border-radius: 99px;
   overflow: hidden;
 }
@@ -227,18 +227,18 @@ const CSS = String.raw`
   display: block;
   height: 100%;
   border-radius: 99px;
-  background: linear-gradient(90deg, #2d4365, #6688bc);
+  background: linear-gradient(90deg, light-dark(#2d4365,#6199ef), light-dark(#6688bc,#7dabf2));
 }
 .dp-bar-value {
   font:
     500 9px "IBM Plex Sans",
     monospace;
   text-align: right;
-  color: #4d545d;
+  color: light-dark(#4d545d,#b8c4d8);
   white-space: nowrap;
 }
 .dp-callout {
-  background: #16181c;
+  background: light-dark(#16181c,#1b2a4d);
   color: #fff;
   border-radius: 15px;
   padding: 20px;
@@ -265,7 +265,7 @@ const CSS = String.raw`
 .dp-table-wrap {
   overflow: auto;
   max-height: 560px;
-  border: 1px solid #e6ede7;
+  border: 1px solid light-dark(#e6ede7,#2a3449);
   border-radius: 10px;
 }
 .dp table {
@@ -277,8 +277,8 @@ const CSS = String.raw`
 .dp th {
   position: sticky;
   top: 0;
-  background: #edf4ef;
-  color: #525963;
+  background: light-dark(#edf4ef,#202839);
+  color: light-dark(#525963,#b8c4d8);
   text-align: right;
   padding: 10px 9px;
   font-size: 13px;
@@ -291,35 +291,35 @@ const CSS = String.raw`
 }
 .dp td {
   padding: 9px;
-  border-top: 1px solid #edf1ee;
+  border-top: 1px solid light-dark(#edf1ee,#2a3449);
   text-align: right;
-  color: #4e545d;
+  color: light-dark(#4e545d,#b8c4d8);
 }
 .dp td:first-child {
   font-weight: 750;
-  color: #16181c;
+  color: light-dark(#16181c,#eef2f8);
 }
 .dp tr:hover td {
-  background: #f7faf7;
+  background: light-dark(#f7faf7,#171d29);
 }
 .dp-note {
   font-size: 13px;
   line-height: 1.65;
-  color: #7f8894;
+  color: light-dark(#7f8894,#b8c4d8);
   margin: 12px 0 0;
 }
 .dp-foot {
-  border-top: 1px solid #dfe8e1;
+  border-top: 1px solid light-dark(#dfe8e1,#2a3449);
   margin-top: 18px;
   padding-top: 12px;
   font-size: 13px;
   line-height: 1.6;
-  color: #848d98;
+  color: light-dark(#848d98,#b8c4d8);
 }
 .dp-empty {
   padding: 28px;
   text-align: center;
-  color: #7f8894;
+  color: light-dark(#7f8894,#b8c4d8);
   font-size: 15px;
 }
 @media (max-width: 850px) {
@@ -371,11 +371,11 @@ const CSS = String.raw`
 .dp section.dp-card{margin:0}
 .dp .full{margin-bottom:14px}
 .dp svg{width:100%;height:auto;display:block}
-.dp svg text{font-size:13px;fill:#626a75}
+.dp svg text{font-size:13px;fill:light-dark(#626a75,#b8c4d8)}
 .dp .key{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-top:8px}
 .dp .key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
 .dp .row{display:grid;grid-template-columns:100px 1fr 100px;gap:8px;align-items:center;font-size:14px;margin:11px 0}
-.dp .row i{display:block;height:13px;border-radius:9px;background:#2d4365}
+.dp .row i{display:block;height:13px;border-radius:9px;background:light-dark(#2d4365,#6199ef)}
 .dp .row span:last-child{text-align:right}
 .dp .heat td{text-align:center}
 @media(max-width:850px){.dp .two{grid-template-columns:1fr}}
@@ -429,17 +429,17 @@ const METRICS: Record<Metric, string> = {
   ticket: "Average payment (₹)",
 };
 const COLORS = [
-  "#2d4365",
-  "#c5893b",
-  "#5b6fb5",
-  "#b5576b",
-  "#7a9a3a",
-  "#8a68a8",
-  "#486da4",
-  "#a0705a",
-  "#646c77",
-  "#d1a72c",
-  "#16181c",
+  "light-dark(#2d4365,#6199ef)",
+  "light-dark(#c5893b,#efb261)",
+  "light-dark(#5b6fb5,#6181ef)",
+  "light-dark(#b5576b,#ef617f)",
+  "light-dark(#7a9a3a,#c0ef61)",
+  "light-dark(#8a68a8,#ad61ef)",
+  "light-dark(#486da4,#619aef)",
+  "light-dark(#a0705a,#ef8e61)",
+  "light-dark(#646c77,#b8c4d8)",
+  "light-dark(#d1a72c,#efcb61)",
+  "light-dark(#16181c,#eef2f8)",
 ];
 
 const fmt = (v: number, d = 0) =>
@@ -519,7 +519,7 @@ function Line({
           const v = lo + ((hi - lo) * k) / 3;
           return (
             <g key={k}>
-              <line x1={64} x2={576} y1={y(v)} y2={y(v)} stroke="#e6ede7" />
+              <line x1={64} x2={576} y1={y(v)} y2={y(v)} stroke="light-dark(#e6ede7,#2a3449)" />
               <text x={56} y={y(v) + 4} textAnchor="end">
                 {fmt(v, d)}
               </text>
@@ -883,7 +883,7 @@ export default function UPIStatistics() {
                         key={i}
                         style={{
                           background: `rgba(22,124,112,${shade})`,
-                          color: shade > 0.55 ? "#fff" : "#16181c",
+                          color: shade > 0.55 ? "light-dark(#fff,#171d29)" : "light-dark(#16181c,#eef2f8)",
                         }}
                       >
                         {show(v, metric)}

@@ -1,34 +1,47 @@
+import { Contributions } from "../components/Contributions";
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
-import { isVidarbhaDistrict } from "../vidarbha";
 
-type FinancialYear = "2022-23" | "2023-24" | "2024-25";
-
+type FinancialYear = "2021-22" | "2022-23" | "2023-24" | "2024-25";
 type GDDPRecord = {
   sr_no: number;
   district_name: string;
   division: string;
   real_gddp_crore: Record<FinancialYear, number>;
 };
-
+type DivisionTotal = {
+  division: string;
+  real_gddp_crore: Record<FinancialYear, number>;
+  record_type: string;
+};
 type GDDPDataset = {
   metadata: {
     dataset_title: string;
     source_document: string;
-    source_organization: string;
+    source: string;
     annexure: string;
     printed_page: number;
     unit: string;
     price_basis: string;
-    estimate_status?: Record<FinancialYear, string>;
-    methodology_note: string;
+    years: FinancialYear[];
+    district_count: number;
+    division_count: number;
+    state_total_note: string;
   };
   districts: GDDPRecord[];
+  division_totals: DivisionTotal[];
+  state_total: {
+    real_gddp_crore: Record<FinancialYear, number>;
+    record_type: string;
+    is_official_printed_state_total: boolean;
+  };
 };
 
 const DATA_URL = "/data/via/maharashtra_real_gddp_2022_23_to_2024_25.json";
-
-const YEARS: FinancialYear[] = ["2022-23", "2023-24", "2024-25"];
+const YEARS: FinancialYear[] = ["2021-22", "2022-23", "2023-24", "2024-25"];
+const VIDARBHA_DIVISIONS = ["Amravati Division", "Nagpur Division"];
+const METRICS = ["GDDP value", "Yearly growth", "4-year change", "Share of Maharashtra"];
+const TABS = ["Overview", "Division analysis", "Vidarbha vs rest", "District explorer", "District comparison"];
 
 const CSS = String.raw`
 .dp .dp-bar-value{font-size:14px;font-weight:700}
@@ -39,7 +52,7 @@ const CSS = String.raw`
   max-width: 1380px;
   margin: 0 auto;
   padding: 25px 26px 60px;
-  color: #16181c;
+  color: light-dark(#16181c,#eef2f8);
   font-family: "IBM Plex Sans", Inter, system-ui, sans-serif;
 }
 .dp * {
@@ -61,7 +74,7 @@ const CSS = String.raw`
   align-items: center;
   gap: 7px;
   margin: 4px 0 18px;
-  color: #626a75;
+  color: light-dark(#626a75,#b8c4d8);
   font-size: 14px;
   font-weight: 750;
   text-decoration: none;
@@ -72,10 +85,10 @@ const CSS = String.raw`
   align-items: flex-end;
   gap: 24px;
   padding: 8px 0 22px;
-  border-bottom: 1px solid #dfe8e1;
+  border-bottom: 1px solid light-dark(#dfe8e1,#2a3449);
 }
 .dp-kicker {
-  color: #2e4568;
+  color: light-dark(#2e4568,#619aef);
   font-size: 13px;
   font-weight: 850;
   letter-spacing: 0.16em;
@@ -83,7 +96,7 @@ const CSS = String.raw`
 }
 .dp h1 {
   margin: 9px 0;
-  color: #16181c;
+  color: light-dark(#16181c,#eef2f8);
   font:
     800 clamp(42px, 5.8vw, 72px) / 0.94 "Bricolage Grotesque",
     sans-serif;
@@ -92,13 +105,13 @@ const CSS = String.raw`
 .dp-hero p {
   max-width: 760px;
   margin: 0;
-  color: #646c77;
+  color: light-dark(#646c77,#b8c4d8);
   font-size: 16px;
   line-height: 1.7;
 }
 .dp-period {
   min-width: 150px;
-  color: #7d8793;
+  color: light-dark(#7d8793,#b8c4d8);
   font-size: 13px;
   line-height: 1.5;
   text-align: right;
@@ -106,7 +119,7 @@ const CSS = String.raw`
 .dp-period b {
   display: block;
   margin-bottom: 5px;
-  color: #2d4365;
+  color: light-dark(#2d4365,#6199ef);
   font:
     800 26px/1.1 "Bricolage Grotesque",
     sans-serif;
@@ -118,14 +131,14 @@ const CSS = String.raw`
   gap: 10px;
   margin: 15px 0;
   padding: 13px;
-  border: 1px solid #dfe8e1;
+  border: 1px solid light-dark(#dfe8e1,#2a3449);
   border-radius: 13px;
-  background: #f6f8f4;
+  background: light-dark(#f6f8f4,#171d29);
 }
 .dp-controls label {
   display: grid;
   gap: 5px;
-  color: #6e7884;
+  color: light-dark(#6e7884,#b8c4d8);
   font-size: 13px;
   font-weight: 850;
   letter-spacing: 0.1em;
@@ -135,19 +148,19 @@ const CSS = String.raw`
 .dp-controls input {
   min-width: 150px;
   padding: 9px 10px;
-  border: 1px solid #dce5de;
+  border: 1px solid light-dark(#dce5de,#2a3449);
   border-radius: 8px;
-  background: #fbfcfa;
-  color: #16181c;
+  background: light-dark(#fbfcfa,#171d29);
+  color: light-dark(#16181c,#eef2f8);
   font-size: 14px;
 }
 .dp-reset {
   margin-left: auto;
   padding: 9px 12px;
-  border: 1px solid #d5e1d9;
+  border: 1px solid light-dark(#d5e1d9,#2a3449);
   border-radius: 8px;
-  background: #f4f8f5;
-  color: #16181c;
+  background: light-dark(#f4f8f5,#171d29);
+  color: light-dark(#16181c,#eef2f8);
   font-size: 14px;
   font-weight: 750;
 }
@@ -161,14 +174,14 @@ const CSS = String.raw`
 .dp-card {
   min-width: 0;
   padding: 16px;
-  border: 1px solid #dfe8e1;
+  border: 1px solid light-dark(#dfe8e1,#2a3449);
   border-radius: 15px;
-  background: #f6f8f4;
+  background: light-dark(#f6f8f4,#171d29);
   box-shadow: 0 5px 20px #183b3006;
 }
 .dp-kpi span {
   display: block;
-  color: #6f7884;
+  color: light-dark(#6f7884,#b8c4d8);
   font-size: 13px;
   font-weight: 750;
 }
@@ -176,7 +189,7 @@ const CSS = String.raw`
   display: block;
   overflow: hidden;
   margin: 8px 0 5px;
-  color: #16181c;
+  color: light-dark(#16181c,#eef2f8);
   font:
     800 clamp(22px, 2.4vw, 32px) / 1.1 "Bricolage Grotesque",
     sans-serif;
@@ -184,7 +197,7 @@ const CSS = String.raw`
   white-space: nowrap;
 }
 .dp-kpi small {
-  color: #88919c;
+  color: light-dark(#88919c,#b8c4d8);
   font-size: 13px;
   line-height: 1.4;
 }
@@ -203,7 +216,7 @@ const CSS = String.raw`
 }
 .dp-card h2 {
   margin: 5px 0 7px;
-  color: #16181c;
+  color: light-dark(#16181c,#eef2f8);
   font:
     800 26px/1 "Bricolage Grotesque",
     sans-serif;
@@ -211,12 +224,12 @@ const CSS = String.raw`
 .dp-card-head p {
   max-width: 650px;
   margin: 0;
-  color: #747e8b;
+  color: light-dark(#747e8b,#b8c4d8);
   font-size: 14px;
   line-height: 1.5;
 }
 .dp-eyebrow {
-  color: #2e4568;
+  color: light-dark(#2e4568,#619aef);
   font-size: 13px;
   font-weight: 850;
   letter-spacing: 0.15em;
@@ -225,10 +238,10 @@ const CSS = String.raw`
 .dp-pill {
   display: inline-block;
   padding: 5px 9px;
-  border: 1px solid #dce7df;
+  border: 1px solid light-dark(#dce7df,#2a3449);
   border-radius: 99px;
-  background: #edf4ef;
-  color: #606872;
+  background: light-dark(#edf4ef,#202839);
+  color: light-dark(#606872,#b8c4d8);
   font-size: 13px;
   font-weight: 750;
   white-space: nowrap;
@@ -254,16 +267,16 @@ const CSS = String.raw`
   height: 12px;
   overflow: hidden;
   border-radius: 99px;
-  background: #edf2ee;
+  background: light-dark(#edf2ee,#202839);
 }
 .dp-track i {
   display: block;
   height: 100%;
   border-radius: 99px;
-  background: linear-gradient(90deg, #2d4365, #6688bc);
+  background: linear-gradient(90deg, light-dark(#2d4365,#6199ef), light-dark(#6688bc,#7dabf2));
 }
 .dp-bar-value {
-  color: #4d545d;
+  color: light-dark(#4d545d,#b8c4d8);
   font:
     500 9px "IBM Plex Sans",
     monospace;
@@ -273,7 +286,7 @@ const CSS = String.raw`
 .dp-callout {
   padding: 20px;
   border-radius: 15px;
-  background: #16181c;
+  background: light-dark(#16181c,#1b2a4d);
   color: #fff;
 }
 .dp-callout .dp-eyebrow {
@@ -298,7 +311,7 @@ const CSS = String.raw`
 .dp-table-wrap {
   max-height: 560px;
   overflow: auto;
-  border: 1px solid #e6ede7;
+  border: 1px solid light-dark(#e6ede7,#2a3449);
   border-radius: 10px;
 }
 .dp table {
@@ -311,8 +324,8 @@ const CSS = String.raw`
   position: sticky;
   top: 0;
   padding: 10px 9px;
-  background: #edf4ef;
-  color: #525963;
+  background: light-dark(#edf4ef,#202839);
+  color: light-dark(#525963,#b8c4d8);
   font-size: 13px;
   letter-spacing: 0.04em;
   text-align: right;
@@ -324,34 +337,34 @@ const CSS = String.raw`
 }
 .dp td {
   padding: 9px;
-  border-top: 1px solid #edf1ee;
-  color: #4e545d;
+  border-top: 1px solid light-dark(#edf1ee,#2a3449);
+  color: light-dark(#4e545d,#b8c4d8);
   text-align: right;
 }
 .dp td:first-child {
-  color: #16181c;
+  color: light-dark(#16181c,#eef2f8);
   font-weight: 750;
 }
 .dp tr:hover td {
-  background: #f7faf7;
+  background: light-dark(#f7faf7,#171d29);
 }
 .dp-note {
   margin: 12px 0 0;
-  color: #7f8894;
+  color: light-dark(#7f8894,#b8c4d8);
   font-size: 13px;
   line-height: 1.65;
 }
 .dp-foot {
   margin-top: 18px;
   padding-top: 12px;
-  border-top: 1px solid #dfe8e1;
-  color: #848d98;
+  border-top: 1px solid light-dark(#dfe8e1,#2a3449);
+  color: light-dark(#848d98,#b8c4d8);
   font-size: 13px;
   line-height: 1.6;
 }
 .dp-empty {
   padding: 28px;
-  color: #7f8894;
+  color: light-dark(#7f8894,#b8c4d8);
   font-size: 15px;
   text-align: center;
 }
@@ -400,106 +413,98 @@ const CSS = String.raw`
     margin-left: 0;
   }
 }
+
+.dp-section-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
+.dp-section-tab{padding:9px 13px;border:1px solid light-dark(#dce7df,#2a3449);border-radius:999px;background:light-dark(#fff,#171d29);color:light-dark(#56645a,#b8c4d8);font-size:13px;font-weight:800}
+.dp-section-tab[aria-pressed="true"]{background:light-dark(#294f38,#5b8def);border-color:light-dark(#294f38,#4a5874);color:light-dark(#fff,#08101f)}
+.dp-region-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.dp-region-card{padding:18px;border:1px solid light-dark(#dfe8e1,#2a3449);border-radius:14px;background:light-dark(#fff,#171d29)}
+.dp-region-card h3{margin:0 0 5px;font-size:17px}
+.dp-region-value{display:block;margin:8px 0;color:light-dark(#234c34,#61ef9c);font:800 27px/1.1 "Bricolage Grotesque",sans-serif}
+.dp-region-card p{margin:0 0 12px;color:light-dark(#778279,#b8c4d8);font-size:13px;line-height:1.5}
+.dp-highlight-row td{background:light-dark(#f0f6f0,#202839)!important;font-weight:800}
+.dp-source-tag{display:inline-block;margin-left:6px;padding:3px 7px;border-radius:99px;background:light-dark(#edf4ef,#202839);color:light-dark(#526a58,#b8c4d8);font-size:10px;font-weight:800}
+.dp-legend{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0;color:light-dark(#6e7a70,#b8c4d8);font-size:12px}
+.dp-legend span{display:inline-flex;align-items:center;gap:6px}
+.dp-dot{width:9px;height:9px;border-radius:50%;background:light-dark(#315f43,#61ef99)}
+.dp-dot.rest{background:#9cae9e}
+.dp-mini-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dp-mini{padding:13px;border-radius:12px;background:light-dark(#f5f8f4,#171d29);border:1px solid light-dark(#e2eae3,#2a3449)}
+.dp-mini span{display:block;color:light-dark(#778279,#b8c4d8);font-size:11px;font-weight:800}
+.dp-mini strong{display:block;margin-top:6px;font:800 20px "Bricolage Grotesque",sans-serif;color:light-dark(#203d2a,#eef2f8)}
+.dp-table-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.dp-subtitle{margin:0 0 14px;color:light-dark(#748078,#b8c4d8);font-size:13px;line-height:1.6}
+@media(max-width:720px){.dp-region-grid{grid-template-columns:1fr}.dp-mini-grid{grid-template-columns:1fr 1fr}}
 `;
 
 function useJSON<T>(url: string) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState("");
-
   useEffect(() => {
     const controller = new AbortController();
-
     fetch(url, { signal: controller.signal })
       .then((response) => {
-        if (!response.ok) {
-          throw new Error(`Unable to load dataset (${response.status})`);
-        }
-
+        if (!response.ok) throw new Error(`Unable to load dataset (${response.status})`);
         return response.json() as Promise<T>;
       })
       .then(setData)
       .catch((fetchError: unknown) => {
         if (!controller.signal.aborted) {
-          setError(
-            fetchError instanceof Error ? fetchError.message : "Unable to load dataset",
-          );
+          setError(fetchError instanceof Error ? fetchError.message : "Unable to load dataset");
         }
       });
-
     return () => controller.abort();
   }, [url]);
-
   return { data, error };
 }
 
-const formatNumber = (value: number, decimals = 0) => {
-  if (!Number.isFinite(value)) {
-    return "—";
-  }
-
-  return value.toLocaleString("en-IN", {
-    maximumFractionDigits: decimals,
-    minimumFractionDigits: decimals,
-  });
-};
-
-const sum = (values: number[]) =>
-  values.filter(Number.isFinite).reduce((total, value) => total + value, 0);
+const formatNumber = (value: number, decimals = 0) =>
+  Number.isFinite(value)
+    ? value.toLocaleString("en-IN", { maximumFractionDigits: decimals, minimumFractionDigits: decimals })
+    : "—";
+const pct = (value: number) => Number.isFinite(value) ? `${formatNumber(value, 2)}%` : "—";
+const sum = (values: number[]) => values.filter(Number.isFinite).reduce((total, value) => total + value, 0);
+const change = (current: number, previous: number) => previous > 0 ? (current / previous - 1) * 100 : NaN;
+const cagr = (current: number, previous: number, periods: number) =>
+  current >= 0 && previous > 0 ? (Math.pow(current / previous, 1 / periods) - 1) * 100 : NaN;
+const currency = (value: number) => `₹${formatNumber(value)} cr`;
 
 function Kpi({ label, value, detail }: { label: string; value: string; detail: string }) {
+  return <div className="dp-kpi"><span>{label}</span><strong>{value}</strong><small>{detail}</small></div>;
+}
+
+function Select({
+  label, value, onChange, options,
+}: {
+  label: string; value: string; onChange: (value: string) => void; options: string[];
+}) {
   return (
-    <div className="dp-kpi">
-      <span>{label}</span>
-      <strong>{value}</strong>
-      <small>{detail}</small>
-    </div>
+    <label>{label}
+      <select value={value} onChange={(event) => onChange(event.target.value)}>
+        {options.map((option) => <option key={option} value={option}>{option}</option>)}
+      </select>
+    </label>
   );
 }
 
 function Bars({
-  ordered,
-  rows,
-  value,
-  label,
-  limit = 11,
-  format = (v: number) => `₹${formatNumber(v)} cr`,
+  rows, value, label, format = currency, limit = 20,
 }: {
-  format?: (v: number) => string;
-  ordered?: boolean;
-  rows: GDDPRecord[];
-  value: (row: GDDPRecord) => number;
-  label: (row: GDDPRecord) => string;
-  limit?: number;
+  rows: GDDPRecord[]; value: (row: GDDPRecord) => number; label: (row: GDDPRecord) => string;
+  format?: (value: number) => string; limit?: number;
 }) {
-  const sortedRows = [...rows]
-    .filter((row) => Number.isFinite(value(row)))
-    .sort((a, b) => (ordered ? 0 : value(b) - value(a)))
-    .slice(0, limit);
-
-  const maxValue = Math.max(1, ...sortedRows.map(value));
-
+  const sorted = [...rows].filter((row) => Number.isFinite(value(row)))
+    .sort((a, b) => value(b) - value(a)).slice(0, limit);
+  const max = Math.max(1, ...sorted.map(value));
   return (
     <div className="dp-bars">
-      {sortedRows.map((row, index) => {
-        const percentage = Math.max(0, (value(row) / maxValue) * 100);
-
+      {sorted.map((row, index) => {
+        const amount = value(row);
         return (
           <div className="dp-bar" key={`${label(row)}-${index}`}>
-            <span className="dp-bar-name" title={label(row)}>
-              {label(row)}
-            </span>
-
-            <span className="dp-track">
-              <i
-                style={
-                  {
-                    width: `${percentage}%`,
-                  } as CSSProperties
-                }
-              />
-            </span>
-
-            <span className="dp-bar-value">{format(value(row))}</span>
+            <span className="dp-bar-name" title={label(row)}>{label(row)}</span>
+            <span className="dp-track"><i style={{ width: `${Math.max(0, amount / max * 100)}%` } as CSSProperties} /></span>
+            <span className="dp-bar-value">{format(amount)}</span>
           </div>
         );
       })}
@@ -507,438 +512,363 @@ function Bars({
   );
 }
 
-const METRICS = ["GDDP value", "Yearly growth", "2-year CAGR", "Share of Vidarbha"];
-
-const pct = (v: number) => (Number.isFinite(v) ? `${formatNumber(v, 2)}%` : "—");
-
-const change = (now: number, before: number) => (before > 0 ? (now / before - 1) * 100 : NaN);
-
-const cagr = (row: GDDPRecord) =>
-  (Math.sqrt(row.real_gddp_crore["2024-25"] / row.real_gddp_crore["2022-23"]) - 1) * 100;
+function ValueBars({ items, format = currency }: {
+  items: { name: string; value: number }[]; format?: (value: number) => string;
+}) {
+  const max = Math.max(1, ...items.map((item) => item.value));
+  return (
+    <div className="dp-bars">
+      {items.map((item) => (
+        <div className="dp-bar" key={item.name}>
+          <span className="dp-bar-name" title={item.name}>{item.name}</span>
+          <span className="dp-track"><i style={{ width: `${Math.max(0, item.value / max * 100)}%` } as CSSProperties} /></span>
+          <span className="dp-bar-value">{format(item.value)}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 type Cell = string | number;
-
-function Table({ headers, rows }: { headers: string[]; rows: Cell[][] }) {
-  const [sort, setSort] = useState({ col: 4, dir: -1 });
+function Table({ headers, rows, highlightFirstColumn = false }: {
+  headers: string[]; rows: Cell[][]; highlightFirstColumn?: boolean;
+}) {
+  const [sort, setSort] = useState({ col: 1, dir: -1 });
   const sorted = [...rows].sort((a, b) => {
     const x = a[sort.col], y = b[sort.col];
-    return sort.dir * (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y)));
+    const numericX = typeof x === "number" ? x : Number(String(x).replace(/,/g, ""));
+    const numericY = typeof y === "number" ? y : Number(String(y).replace(/,/g, ""));
+    const bothNumeric = String(x).trim() !== "" && String(y).trim() !== ""
+      && Number.isFinite(numericX) && Number.isFinite(numericY);
+    return sort.dir * (bothNumeric
+      ? numericX - numericY
+      : String(x).localeCompare(String(y), "en", { numeric: true }));
   });
-  const show = (v: Cell, i: number) =>
-    typeof v !== "number" ? v : i >= 5 && i <= 6 ? pct(v) : i === 7 ? (v > 0 ? `▲ ${v}` : v < 0 ? `▼ ${-v}` : "—") : formatNumber(v);
-
   return (
     <div className="dp-table-wrap">
       <table>
-        <thead>
-          <tr>
-            {headers.map((header, i) => (
-              <th key={header} aria-sort={sort.col === i ? (sort.dir > 0 ? "ascending" : "descending") : undefined}>
-                <button className="dp-sort" onClick={() => setSort({ col: i, dir: sort.col === i ? -sort.dir : -1 })}>
-                  {header} {sort.col === i ? (sort.dir > 0 ? "↑" : "↓") : ""}
-                </button>
-              </th>
-            ))}
+        <thead><tr>{headers.map((header, index) => (
+          <th key={header}>
+            <button className="dp-sort" onClick={() =>
+              setSort((current) => ({ col: index, dir: current.col === index ? -current.dir : -1 }))
+            }>{header} {sort.col === index ? (sort.dir > 0 ? "↑" : "↓") : ""}</button>
+          </th>
+        ))}</tr></thead>
+        <tbody>{sorted.map((row, rowIndex) => (
+          <tr key={`${row[0]}-${rowIndex}`} className={highlightFirstColumn && String(row[0]).includes("Vidarbha") ? "dp-highlight-row" : undefined}>
+            {row.map((cell, index) => <td key={index}>{cell}</td>)}
           </tr>
-        </thead>
-        <tbody>
-          {sorted.map((row) => (
-            <tr key={row[0]}>
-              {row.map((v, i) => (
-                <td key={i}>{show(v, i)}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
+        ))}</tbody>
       </table>
     </div>
   );
 }
 
-function Compare({ rows }: { rows: GDDPRecord[] }) {
-  const [first, setFirst] = useState("Nagpur");
-  const [second, setSecond] = useState("Amravati");
-  const names = rows.map((row) => row.district_name);
-  const picked = [first, second].map((name) => rows.find((row) => row.district_name === name));
-
+function RegionBreakdown({ year, divisionTotals }: { year: FinancialYear; divisionTotals: DivisionTotal[] }) {
+  const vidarbha = sum(divisionTotals.filter((item) => VIDARBHA_DIVISIONS.includes(item.division))
+    .map((item) => item.real_gddp_crore[year]));
+  const rest = sum(divisionTotals.filter((item) => !VIDARBHA_DIVISIONS.includes(item.division))
+    .map((item) => item.real_gddp_crore[year]));
+  const total = vidarbha + rest;
   return (
-    <section className="dp-card">
-      <h2>Compare two districts</h2>
-      <div className="dp-controls">
-        <Select label="First district" value={first} onChange={setFirst} options={names} />
-        <Select label="Second district" value={second} onChange={setSecond} options={names} />
+    <div className="dp-region-grid">
+      <div className="dp-region-card">
+        <span className="dp-eyebrow">VIDARBHA · 11 DISTRICTS</span>
+        <strong className="dp-region-value">{currency(vidarbha)}</strong>
+        <p>Amravati Division + Nagpur Division · {pct(vidarbha / total * 100)} of the six-division sum.</p>
+        <ValueBars items={divisionTotals.filter((item) => VIDARBHA_DIVISIONS.includes(item.division))
+          .map((item) => ({ name: item.division.replace(" Division", ""), value: item.real_gddp_crore[year] }))} />
       </div>
-      <div className="dp-two">
-        {picked.map(
-          (row, i) =>
-            row && (
-              <div key={i}>
-                <h3>{row.district_name}</h3>
-                <p>2-year CAGR: {pct(cagr(row))}</p>
-                <Bars
-                  ordered
-                  rows={YEARS.map((y) => ({ ...row, district_name: y, real_gddp_crore: { ...row.real_gddp_crore, "2024-25": row.real_gddp_crore[y] } }))}
-                  value={(r) => r.real_gddp_crore["2024-25"]}
-                  label={(r) => r.district_name}
-                />
-              </div>
-            ),
-        )}
+      <div className="dp-region-card">
+        <span className="dp-eyebrow">REST OF MAHARASHTRA</span>
+        <strong className="dp-region-value">{currency(rest)}</strong>
+        <p>Konkan + Nashik + Pune + Chhatrapati Sambhajinagar · {pct(rest / total * 100)} of the six-division sum.</p>
+        <ValueBars items={divisionTotals.filter((item) => !VIDARBHA_DIVISIONS.includes(item.division))
+          .map((item) => ({ name: item.division.replace(" Division", ""), value: item.real_gddp_crore[year] }))} />
       </div>
-      <p className="dp-note">Each chart has its own scale; compare the printed values, not bar lengths.</p>
-    </section>
-  );
-}
-
-function Divisions({ rows, year }: { rows: GDDPRecord[]; year: FinancialYear }) {
-  const all = sum(rows.map((row) => row.real_gddp_crore[year]));
-  return (
-    <section className="dp-card">
-      <h2>Division breakdown · {year}</h2>
-      <div className="dp-two">
-        {Array.from(new Set(rows.map((row) => row.division))).map((name) => {
-          const group = rows.filter((row) => row.division === name);
-          const value = sum(group.map((row) => row.real_gddp_crore[year]));
-          return (
-            <Kpi
-              key={name}
-              label={name}
-              value={`₹${formatNumber(value)} cr`}
-              detail={`${pct((value / all) * 100)} of the 11-district sum · ${group.length} districts`}
-            />
-          );
-        })}
-      </div>
-    </section>
-  );
-}
-
-function Header({ title, description }: { title: string; description: string }) {
-  return (
-    <>
-      <a className="dp-back" href="#/">
-        ← Back to VIA home
-      </a>
-
-      <header className="dp-hero">
-        <div>
-          <div className="dp-kicker">VIDARBHA DISTRICT OUTPUT · CONSTANT PRICES</div>
-
-          <h1>{title}</h1>
-          <p>{description}</p>
-        </div>
-
-        <div className="dp-period">
-          <b>2022–25</b>
-          VIDARBHA
-          <br />
-          11 DISTRICTS
-        </div>
-      </header>
-    </>
-  );
-}
-
-function Select({
-  label,
-  value,
-  onChange,
-  options,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  options: string[];
-}) {
-  return (
-    <label>
-      {label}
-
-      <select value={value} onChange={(event) => onChange(event.target.value)}>
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {option}
-          </option>
-        ))}
-      </select>
-    </label>
+    </div>
   );
 }
 
 export default function RealGDDP() {
   const { data, error } = useJSON<GDDPDataset>(DATA_URL);
-
   const [year, setYear] = useState<FinancialYear>("2024-25");
+  const [activeTab, setActiveTab] = useState("Overview");
   const [division, setDivision] = useState("All divisions");
   const [query, setQuery] = useState("");
   const [metric, setMetric] = useState(METRICS[0]);
+  const [firstDistrict, setFirstDistrict] = useState("Nagpur");
+  const [secondDistrict, setSecondDistrict] = useState("Pune");
 
-  const rows = useMemo(
-    () => (data?.districts ?? []).filter((row) => isVidarbhaDistrict(row.district_name)),
-    [data],
-  );
+  const districts = data?.districts ?? [];
+  const divisionTotals = data?.division_totals ?? [];
+  const vidarbhaTotals = useMemo(() => divisionTotals.filter((item) => VIDARBHA_DIVISIONS.includes(item.division)), [divisionTotals]);
+  const restDivisionTotals = useMemo(() => divisionTotals.filter((item) => !VIDARBHA_DIVISIONS.includes(item.division)), [divisionTotals]);
 
-  const divisions = useMemo(
-    () => [
-      "All divisions",
-      ...Array.from(new Set(rows.map((row) => row.division))).sort(),
-    ],
-    [rows],
-  );
+  const stateTotal = data?.state_total.real_gddp_crore[year] ?? 0;
+  const vidarbhaTotal = sum(vidarbhaTotals.map((item) => item.real_gddp_crore[year]));
+  const restTotal = sum(restDivisionTotals.map((item) => item.real_gddp_crore[year]));
+  const vidarbhaShare = stateTotal > 0 ? vidarbhaTotal / stateTotal * 100 : NaN;
+  const restShare = stateTotal > 0 ? restTotal / stateTotal * 100 : NaN;
 
-  const filteredRows = useMemo(
-    () =>
-      rows.filter((row) => {
-        const matchesDivision = division === "All divisions" || row.division === division;
+  const selectedYearIndex = YEARS.indexOf(year);
+  const previousYear = selectedYearIndex > 0 ? YEARS[selectedYearIndex - 1] : null;
+  const previousVidarbha = previousYear
+    ? sum(vidarbhaTotals.map((item) => item.real_gddp_crore[previousYear])) : NaN;
+  const vidarbhaGrowth = previousYear ? change(vidarbhaTotal, previousVidarbha) : NaN;
 
-        const matchesDistrict = row.district_name
-          .toLowerCase()
-          .includes(query.toLowerCase());
+  const filteredDistricts = useMemo(() => districts.filter((row) => {
+    const matchesDivision = division === "All divisions" || row.division === division;
+    const matchesQuery = row.district_name.toLowerCase().includes(query.toLowerCase().trim());
+    return matchesDivision && matchesQuery;
+  }), [districts, division, query]);
 
-        return matchesDivision && matchesDistrict;
-      }),
-    [rows, division, query],
-  );
-
-  const total = sum(filteredRows.map((row) => row.real_gddp_crore[year]));
-
-  const previousYear: FinancialYear | null =
-    year === "2024-25" ? "2023-24" : year === "2023-24" ? "2022-23" : null;
-
-  const previousTotal = previousYear
-    ? sum(filteredRows.map((row) => row.real_gddp_crore[previousYear]))
-    : NaN;
-
-  const growth = previousTotal > 0 ? (total / previousTotal - 1) * 100 : NaN;
-
-  const leadingDistrict = [...filteredRows].sort(
-    (a, b) => b.real_gddp_crore[year] - a.real_gddp_crore[year],
-  )[0];
-
-  const metricValue = (row: GDDPRecord) => {
-    if (metric === "Yearly growth")
-      return previousYear ? change(row.real_gddp_crore[year], row.real_gddp_crore[previousYear]) : NaN;
-    if (metric === "2-year CAGR") return cagr(row);
-    if (metric === "Share of Vidarbha")
-      return (row.real_gddp_crore[year] / sum(rows.map((r) => r.real_gddp_crore[year]))) * 100;
+  const districtMetric = (row: GDDPRecord) => {
+    if (metric === "Yearly growth") {
+      if (!previousYear) return NaN;
+      return change(row.real_gddp_crore[year], row.real_gddp_crore[previousYear]);
+    }
+    if (metric === "4-year change") {
+      return change(row.real_gddp_crore["2024-25"], row.real_gddp_crore["2021-22"]);
+    }
+    if (metric === "Share of Maharashtra") {
+      return stateTotal > 0 ? row.real_gddp_crore[year] / stateTotal * 100 : NaN;
+    }
     return row.real_gddp_crore[year];
   };
 
-  const rank = (row: GDDPRecord, y: FinancialYear) =>
-    1 + rows.filter((r) => r.real_gddp_crore[y] > row.real_gddp_crore[y]).length;
+  const leadingDistrict = [...filteredDistricts].sort((a, b) =>
+    b.real_gddp_crore[year] - a.real_gddp_crore[year])[0];
 
-  const tableRows: Cell[][] = filteredRows.map((row) => [
+  const districtTableRows: Cell[][] = filteredDistricts.map((row) => [
     row.district_name,
-    row.division,
-    row.real_gddp_crore["2022-23"],
-    row.real_gddp_crore["2023-24"],
-    row.real_gddp_crore["2024-25"],
-    change(row.real_gddp_crore["2024-25"], row.real_gddp_crore["2023-24"]),
-    cagr(row),
-    rank(row, "2022-23") - rank(row, "2024-25"),
+    row.division.replace(" Division", ""),
+    formatNumber(row.real_gddp_crore["2021-22"]),
+    formatNumber(row.real_gddp_crore["2022-23"]),
+    formatNumber(row.real_gddp_crore["2023-24"]),
+    formatNumber(row.real_gddp_crore["2024-25"]),
+    pct(change(row.real_gddp_crore["2024-25"], row.real_gddp_crore["2023-24"])),
+    isVidarbhaDivision(row.division) ? "Vidarbha" : "Rest of Maharashtra",
   ]);
 
-  const headers = ["District", "Division", "2022–23 · ₹ cr", "2023–24 · ₹ cr", "2024–25 · ₹ cr", "Growth 2024–25", "2-year CAGR", "Rank change"];
+  const divisionTableRows: Cell[][] = divisionTotals.map((item) => [
+    item.division,
+    ...YEARS.map((financialYear) => formatNumber(item.real_gddp_crore[financialYear])),
+    VIDARBHA_DIVISIONS.includes(item.division) ? "Vidarbha" : "Rest of Maharashtra",
+  ]);
 
-  const downloadCSV = () => {
-    const lines = [headers, ...tableRows.map((r) => r.map((v, i) => (i === 5 || i === 6 ? Number(v).toFixed(2) : v)))];
-    const csv = lines.map((r) => r.map((v) => `"${v}"`).join(",")).join("\n");
+  const allDistrictNames = districts.map((row) => row.district_name);
+  const districtA = districts.find((row) => row.district_name === firstDistrict);
+  const districtB = districts.find((row) => row.district_name === secondDistrict);
+
+  function downloadCSV() {
+    if (!data) return;
+    const rows: (string | number)[][] = [
+      ["DISTRICT-LEVEL DATA · ₹ CRORE"],
+      ["District", "Division", ...YEARS, "Growth 2024-25 (%)", "Region"],
+      ...districts.map((row) => [
+        row.district_name, row.division, ...YEARS.map((financialYear) => row.real_gddp_crore[financialYear]),
+        change(row.real_gddp_crore["2024-25"], row.real_gddp_crore["2023-24"]).toFixed(2),
+        isVidarbhaDivision(row.division) ? "Vidarbha" : "Rest of Maharashtra",
+      ]),
+      [],
+      ["DIVISION TOTALS · SOURCE-PRINTED · ₹ CRORE"],
+      ["Division", ...YEARS, "Region"],
+      ...divisionTotals.map((item) => [
+        item.division, ...YEARS.map((financialYear) => item.real_gddp_crore[financialYear]),
+        VIDARBHA_DIVISIONS.includes(item.division) ? "Vidarbha" : "Rest of Maharashtra",
+      ]),
+      [],
+      ["MAHARASHTRA TOTAL · CALCULATED FROM SIX PRINTED DIVISION TOTALS"],
+      ["Maharashtra", ...YEARS.map((financialYear) => data.state_total.real_gddp_crore[financialYear])],
+      ["Vidarbha", ...YEARS.map((financialYear) => sum(vidarbhaTotals.map((item) => item.real_gddp_crore[financialYear])))],
+      ["Rest of Maharashtra", ...YEARS.map((financialYear) => sum(restDivisionTotals.map((item) => item.real_gddp_crore[financialYear])))],
+    ];
+    const csv = rows.map((row) => row.map((cell) => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+    const url = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
-    link.download = "vidarbha-real-gddp.csv";
+    link.href = url;
+    link.download = "maharashtra-real-gddp-complete.csv";
     link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-  };
+    URL.revokeObjectURL(url);
+  }
 
-  const resetFilters = () => {
+  function resetFilters() {
     setYear("2024-25");
     setDivision("All divisions");
     setQuery("");
     setMetric(METRICS[0]);
-  };
+    setActiveTab("Overview");
+    setFirstDistrict("Nagpur");
+    setSecondDistrict("Pune");
+  }
+
+  if (error) return <main className="dp"><style>{CSS}</style><section className="dp-card"><p className="dp-empty">Unable to load Real GDDP data: {error}<br/>Check that the JSON file exists at {DATA_URL}.</p></section></main>;
+  if (!data) return <main className="dp"><style>{CSS}</style><section className="dp-card"><p className="dp-empty">Loading Maharashtra Real GDDP data…</p></section></main>;
 
   return (
     <main className="dp">
       <style>{CSS}</style>
+      <a className="dp-back" href="#/">← Back to VIA home</a>
 
-      <Header
-        title="Real GDDP"
-        description="Explore Real Gross District Domestic Product across Vidarbha's 11 districts. Compare 2022–23, 2023–24 and 2024–25 at constant 2011–12 prices. All values are in ₹ crore."
-      />
+      <header className="dp-hero">
+        <div>
+          <div className="dp-kicker">MAHARASHTRA · DISTRICT & DIVISION ECONOMY</div>
+          <h1>Real GDDP</h1>
+          <p>Explore district and division-level economic output across Maharashtra. Compare Vidarbha's 11 districts (Amravati + Nagpur divisions) with the rest of Maharashtra across four years at constant 2011–12 prices. All values are in ₹ crore.</p>
+        </div>
+        <div className="dp-period"><b>2021–25</b>MAHARASHTRA<br/>34 DISTRICTS · 6 DIVISIONS</div>
+      </header>
 
       <div className="dp-controls">
-        <Select
-          label="Financial year"
-          value={year}
-          onChange={(value) => setYear(value as FinancialYear)}
-          options={YEARS}
-        />
-
-        <Select
-          label="Division"
-          value={division}
-          onChange={setDivision}
-          options={divisions}
-        />
-
-        <Select label="Rank by" value={metric} onChange={setMetric} options={METRICS} />
-
-        <label>
-          Find district
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search district"
-          />
-        </label>
-
-        <button className="dp-reset" onClick={resetFilters}>
-          Reset filters
-        </button>
+        <Select label="Financial year" value={year} onChange={(value) => setYear(value as FinancialYear)} options={YEARS}/>
+        <Select label="Division filter" value={division} onChange={setDivision} options={["All divisions", ...divisionTotals.map((item) => item.division)]}/>
+        <Select label="Rank by" value={metric} onChange={setMetric} options={METRICS}/>
+        <label>Find district<input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search district"/></label>
+        <button className="dp-reset" onClick={resetFilters}>Reset filters</button>
+        <button className="dp-reset" onClick={downloadCSV}>Download complete CSV</button>
       </div>
 
-      {error && (
-        <section className="dp-card">
-          <p className="dp-empty">Unable to load Real GDDP data: {error}</p>
-        </section>
-      )}
+      <nav className="dp-section-tabs" aria-label="Real GDDP sections">
+        {TABS.map((tab) => <button key={tab} className="dp-section-tab" aria-pressed={activeTab === tab} onClick={() => setActiveTab(tab)}>{tab}</button>)}
+      </nav>
 
-      {!error && !data && (
-        <section className="dp-card">
-          <p className="dp-empty">Loading Vidarbha GDDP data…</p>
-        </section>
-      )}
+      <div className="dp-kpis">
+        <Kpi label={`Maharashtra · ${year}`} value={currency(stateTotal)} detail="Calculated sum of the six source-printed division subtotals"/>
+        <Kpi label={`Vidarbha · ${year}`} value={currency(vidarbhaTotal)} detail="Amravati Division + Nagpur Division · 11 districts"/>
+        <Kpi label={`Rest of Maharashtra · ${year}`} value={currency(restTotal)} detail="Other four divisions · 23 districts"/>
+        <Kpi label="Vidarbha share" value={pct(vidarbhaShare)} detail={`${pct(restShare)} is the rest-of-Maharashtra share`}/>
+      </div>
 
-      {data && (
+      {activeTab === "Overview" && (
         <>
-          <div className="dp-kpis">
-            <Kpi
-              label="Districts shown"
-              value={formatNumber(filteredRows.length)}
-              detail="Vidarbha district records in current filter"
-            />
-
-            <Kpi
-              label={`Combined listed GDDP · ${year}`}
-              value={`₹${formatNumber(total)} cr`}
-              detail="Sum of displayed district rows; not a separately reported regional total"
-            />
-
-            <Kpi
-              label="Leading district"
-              value={leadingDistrict?.district_name ?? "—"}
-              detail={
-                leadingDistrict
-                  ? `₹${formatNumber(leadingDistrict.real_gddp_crore[year])} crore`
-                  : "No matching record"
-              }
-            />
-
-            <Kpi
-              label="Change vs previous year"
-              value={Number.isFinite(growth) ? `${formatNumber(growth, 2)}%` : "—"}
-              detail={
-                previousYear
-                  ? `Calculated from displayed districts · ${previousYear}`
-                  : "No earlier year in supplied series"
-              }
-            />
-          </div>
-
           <div className="dp-grid">
             <section className="dp-card">
-              <div className="dp-card-head">
-                <div>
-                  <span className="dp-eyebrow">DISTRICT RANKING</span>
-
-                  <h2>{metric} by district</h2>
-
-                  <p>
-                    {metric === "2-year CAGR"
-                      ? "Compound annual growth, 2022–23 to 2024–25."
-                      : "Ranked for the selected financial year."}
-                  </p>
-                </div>
-
-                <span className="dp-pill">{year}</span>
-              </div>
-
-              {filteredRows.length > 0 && !(metric === "Yearly growth" && !previousYear) ? (
-                <Bars
-                  rows={filteredRows}
-                  value={metricValue}
-                  format={metric === METRICS[0] ? undefined : pct}
-                  label={(row) => row.district_name}
-                />
-              ) : (
-                <p className="dp-empty">No values for these filters. Yearly growth needs 2023–24 or 2024–25.</p>
-              )}
+              <div className="dp-card-head"><div><span className="dp-eyebrow">DIVISION RANKING</span><h2>Real GDDP by division</h2><p>Source-printed division totals for the selected financial year.</p></div><span className="dp-pill">{year}</span></div>
+              <ValueBars items={[...divisionTotals].sort((a, b) => b.real_gddp_crore[year] - a.real_gddp_crore[year]).map((item) => ({ name: item.division.replace(" Division", ""), value: item.real_gddp_crore[year] }))}/>
             </section>
-
             <aside className="dp-callout">
-              <span className="dp-eyebrow">HOW TO READ THIS SERIES</span>
-
-              <h2>Constant-price output</h2>
-
-              <p>
-                Real GDDP is measured at constant 2011–12 prices. This helps compare
-                changes in output after removing the effect of price changes.
-              </p>
-
-              <p>
-                The year-on-year change shown here is calculated from the district rows
-                currently displayed. It is not a nominal growth rate.
-              </p>
-
-              {data.metadata.estimate_status?.[year] && (
-                <p>
-                  <strong>Estimate status:</strong> {data.metadata.estimate_status[year]}.
-                </p>
-              )}
+              <span className="dp-eyebrow">REGIONAL COMPARISON</span>
+              <h2>Vidarbha is {pct(vidarbhaShare)} of Maharashtra</h2>
+              <p>Vidarbha is defined here as <strong>Amravati Division + Nagpur Division</strong>, covering the 11 Vidarbha districts.</p>
+              <p>The remaining four divisions form <strong>Rest of Maharashtra</strong>. All regional totals use the source's printed division subtotals.</p>
             </aside>
           </div>
 
-          <Compare rows={rows} />
-
-          <Divisions rows={rows} year={year} />
+          <Contributions route="real-gddp" metric={null} />
 
           <section className="dp-card">
-            <div className="dp-card-head">
-              <div>
-                <span className="dp-eyebrow">SOURCE DATA</span>
-
-                <h2>Vidarbha district comparison</h2>
-
-                <p>
-                  All three source years remain visible. Click a column heading to sort.
-                </p>
-              </div>
-
-              <button className="dp-reset" onClick={downloadCSV} disabled={!tableRows.length}>
-                Download CSV ({filteredRows.length} of 11)
-              </button>
-            </div>
-
-            {tableRows.length > 0 ? (
-              <Table headers={headers} rows={tableRows} />
-            ) : (
-              <p className="dp-empty">No districts match the selected filters.</p>
-            )}
-
-            <p className="dp-note">
-              Source: {data.metadata.source_document}, Annexure {data.metadata.annexure}, printed
-              page {data.metadata.printed_page}. Unit: ₹ crore. Price basis: {data.metadata.price_basis}.
-              Growth, CAGR, share and rank are calculated on this page. Rank change compares 2024–25
-              with 2022–23 among the 11 districts.
-            </p>
+            <div className="dp-card-head"><div><span className="dp-eyebrow">REGIONAL SPLIT</span><h2>Vidarbha vs rest of Maharashtra</h2><p>Selected year: {year}. The regional split is based on the division totals, not a recomputed sum of district records.</p></div><span className="dp-pill">{year}</span></div>
+            <RegionBreakdown year={year} divisionTotals={divisionTotals}/>
           </section>
 
-          <div className="dp-foot">
-            Dataset: Vidarbha Real Gross District Domestic Product · 11 districts ·
-            2022–23 to 2024–25 · Economic Survey of Maharashtra 2025–26, Annexure 3.9.
-          </div>
+          <section className="dp-card">
+            <div className="dp-card-head"><div><span className="dp-eyebrow">FOUR-YEAR TREND</span><h2>How the regional economy changed</h2><p>Each year uses the same two-region grouping and source-printed division totals.</p></div></div>
+            <div className="dp-region-grid">
+              <div className="dp-region-card"><h3>Vidarbha · 11 districts</h3><ValueBars items={YEARS.map((financialYear) => ({name: financialYear, value: sum(vidarbhaTotals.map((item) => item.real_gddp_crore[financialYear]))}))}/></div>
+              <div className="dp-region-card"><h3>Rest of Maharashtra</h3><ValueBars items={YEARS.map((financialYear) => ({name: financialYear, value: sum(restDivisionTotals.map((item) => item.real_gddp_crore[financialYear]))}))}/></div>
+            </div>
+            <div className="dp-mini-grid" style={{marginTop:14}}>
+              <div className="dp-mini"><span>VIDARBHA · 4-YEAR CAGR</span><strong>{pct(cagr(vidarbhaTotal, sum(vidarbhaTotals.map((item) => item.real_gddp_crore["2021-22"])), 3))}</strong></div>
+              <div className="dp-mini"><span>REST · 4-YEAR CAGR</span><strong>{pct(cagr(restTotal, sum(restDivisionTotals.map((item) => item.real_gddp_crore["2021-22"])), 3))}</strong></div>
+              <div className="dp-mini"><span>VIDARBHA · YEARLY GROWTH</span><strong>{pct(vidarbhaGrowth)}</strong></div>
+            </div>
+          </section>
         </>
       )}
+
+      {activeTab === "Division analysis" && (
+        <>
+          <section className="dp-card">
+            <div className="dp-card-head"><div><span className="dp-eyebrow">ALL SIX DIVISIONS</span><h2>Division totals · all years</h2><p>Every year is displayed together. These are source-printed subtotal values from Annexure 3.9.</p></div><span className="dp-pill">₹ crore</span></div>
+            <Table headers={["Division", "2021–22", "2022–23", "2023–24", "2024–25", "Region"]} rows={divisionTableRows}/>
+            <p className="dp-note">Amravati and Nagpur divisions together represent Vidarbha. The other four divisions represent the rest of Maharashtra.</p>
+          </section>
+          <section className="dp-card">
+            <div className="dp-card-head"><div><span className="dp-eyebrow">STATE SUMMARY</span><h2>Maharashtra total by year</h2><p>Calculated as the sum of all six printed division totals. It is not a separately printed state-total row in the source.</p></div></div>
+            <Table headers={["Region", "2021–22", "2022–23", "2023–24", "2024–25"]} rows={[
+              ["Maharashtra · six-division sum", ...YEARS.map((financialYear) => formatNumber(data.state_total.real_gddp_crore[financialYear]))],
+              ["Vidarbha · Amravati + Nagpur", ...YEARS.map((financialYear) => formatNumber(sum(vidarbhaTotals.map((item) => item.real_gddp_crore[financialYear]))))],
+              ["Rest of Maharashtra", ...YEARS.map((financialYear) => formatNumber(sum(restDivisionTotals.map((item) => item.real_gddp_crore[financialYear]))))],
+            ]} highlightFirstColumn/>
+          </section>
+        </>
+      )}
+
+      {activeTab === "Vidarbha vs rest" && (
+        <>
+          <section className="dp-card">
+            <div className="dp-card-head"><div><span className="dp-eyebrow">REGIONAL COMPARISON</span><h2>Vidarbha vs rest of Maharashtra</h2><p>Compare absolute GDDP, percentage share and growth for every financial year.</p></div><span className="dp-pill">2021–22 to 2024–25</span></div>
+            <Table headers={["Region", "2021–22", "2022–23", "2023–24", "2024–25", "Share 2024–25"]} rows={[
+              ["Vidarbha · 11 districts", ...YEARS.map((financialYear) => formatNumber(sum(vidarbhaTotals.map((item) => item.real_gddp_crore[financialYear])))), pct(sum(vidarbhaTotals.map((item) => item.real_gddp_crore["2024-25"])) / data.state_total.real_gddp_crore["2024-25"] * 100)],
+              ["Rest of Maharashtra", ...YEARS.map((financialYear) => formatNumber(sum(restDivisionTotals.map((item) => item.real_gddp_crore[financialYear])))), pct(sum(restDivisionTotals.map((item) => item.real_gddp_crore["2024-25"])) / data.state_total.real_gddp_crore["2024-25"] * 100)],
+              ["Maharashtra · six-division sum", ...YEARS.map((financialYear) => formatNumber(data.state_total.real_gddp_crore[financialYear])), "100.00%"],
+            ]} highlightFirstColumn/>
+            <p className="dp-note">The state and regional totals use the six division subtotals as printed in the Economic Survey. District row sums may differ due to rounding/revisions.</p>
+          </section>
+          <section className="dp-card">
+            <div className="dp-card-head"><div><span className="dp-eyebrow">SHARE OVER TIME</span><h2>Vidarbha's share of Maharashtra</h2><p>See whether Vidarbha's contribution to the six-division total has increased or decreased.</p></div></div>
+            <ValueBars format={pct} items={YEARS.map((financialYear) => {
+              const regional = sum(vidarbhaTotals.map((item) => item.real_gddp_crore[financialYear]));
+              return { name: financialYear, value: regional / data.state_total.real_gddp_crore[financialYear] * 100 };
+            })}/>
+          </section>
+        </>
+      )}
+
+      {activeTab === "District explorer" && (
+        <>
+          <div className="dp-grid">
+            <section className="dp-card">
+              <div className="dp-card-head"><div><span className="dp-eyebrow">DISTRICT RANKING</span><h2>{metric} by district</h2><p>Ranking is based on all districts matching the selected division and search filters.</p></div><span className="dp-pill">{year}</span></div>
+              {metric === "Yearly growth" && !previousYear
+                ? <p className="dp-empty">Yearly growth is not available for 2021–22 because 2020–21 is not included.</p>
+                : <Bars rows={filteredDistricts} value={districtMetric} label={(row) => row.district_name}
+                    format={metric === "GDDP value" ? currency : pct} limit={34}/>}
+            </section>
+            <aside className="dp-callout">
+              <span className="dp-eyebrow">CURRENT FILTER</span><h2>{division}</h2>
+              <p><strong>{filteredDistricts.length}</strong> districts match the selected filters.</p>
+              <p>Leading district: <strong>{leadingDistrict?.district_name ?? "—"}</strong></p>
+              <p>{leadingDistrict ? currency(leadingDistrict.real_gddp_crore[year]) : "No matching record"} in {year}.</p>
+            </aside>
+          </div>
+          <section className="dp-card">
+            <div className="dp-card-head"><div><span className="dp-eyebrow">SOURCE DATA</span><h2>All 34 Maharashtra districts</h2><p>All four financial-year values are retained. Sort any column using its heading.</p></div><button className="dp-reset" onClick={downloadCSV}>Download complete CSV</button></div>
+            <Table headers={["District", "Division", "2021–22", "2022–23", "2023–24", "2024–25", "Growth 2024–25", "Region"]} rows={districtTableRows}/>
+          </section>
+        </>
+      )}
+
+      {activeTab === "District comparison" && (
+        <section className="dp-card">
+          <div className="dp-card-head"><div><span className="dp-eyebrow">DISTRICT-TO-DISTRICT</span><h2>Compare any two Maharashtra districts</h2><p>Choose districts from any division and compare their four-year output trend.</p></div></div>
+          <div className="dp-controls">
+            <Select label="First district" value={firstDistrict} onChange={setFirstDistrict} options={allDistrictNames}/>
+            <Select label="Second district" value={secondDistrict} onChange={setSecondDistrict} options={allDistrictNames}/>
+          </div>
+          <div className="dp-two">
+            {[districtA, districtB].map((row, index) => row && (
+              <div className="dp-region-card" key={`${row.district_name}-${index}`}>
+                <span className="dp-eyebrow">{row.division}</span><h3>{row.district_name}</h3>
+                <strong className="dp-region-value">{currency(row.real_gddp_crore[year])}</strong>
+                <p>{year} · {isVidarbhaDivision(row.division) ? "Vidarbha" : "Rest of Maharashtra"}</p>
+                <ValueBars items={YEARS.map((financialYear) => ({name: financialYear, value: row.real_gddp_crore[financialYear]}))}/>
+                <p className="dp-note">2021–22 to 2024–25 change: <strong>{pct(change(row.real_gddp_crore["2024-25"], row.real_gddp_crore["2021-22"]))}</strong></p>
+              </div>
+            ))}
+          </div>
+          <p className="dp-note">Each district card uses its own bar scale. Compare the displayed values and percentage changes rather than comparing bar lengths across cards.</p>
+        </section>
+      )}
+
+      <footer className="dp-foot">
+        Source: {data.metadata.source_document}, {data.metadata.source}, Annexure {data.metadata.annexure}, printed page {data.metadata.printed_page}. Unit: ₹ crore. Price basis: {data.metadata.price_basis}. District records and division subtotals are retained separately. Vidarbha = Amravati Division + Nagpur Division. Rest of Maharashtra = the other four divisions. The Maharashtra total is a calculated sum of six source-printed division subtotals because the source page does not print a separate state-total row.
+      </footer>
     </main>
   );
+}
+
+function isVidarbhaDivision(division: string) {
+  return VIDARBHA_DIVISIONS.includes(division);
 }

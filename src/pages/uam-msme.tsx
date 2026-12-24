@@ -21,17 +21,17 @@ const DATA_FILES = {
 };
 
 const COLORS = {
-  ink: "#17231f",
-  muted: "#68756e",
-  line: "#dce5de",
-  paper: "#ffffff",
-  canvas: "#f3f6f1",
-  green: "#267663",
-  blue: "#4269b2",
-  amber: "#c48a18",
-  red: "#b75b4b",
-  paleGreen: "#eaf3ee",
-  paleBlue: "#edf1fa",
+  ink: "light-dark(#17231f,#eef2f8)",
+  muted: "light-dark(#68756e,#b8c4d8)",
+  line: "light-dark(#dce5de,#2a3449)",
+  paper: "light-dark(#ffffff,#171d29)",
+  canvas: "light-dark(#f3f6f1,#202839)",
+  green: "light-dark(#267663,#61efce)",
+  blue: "light-dark(#4269b2,#6193ef)",
+  amber: "light-dark(#c48a18,#efbf61)",
+  red: "light-dark(#b75b4b,#ef7661)",
+  paleGreen: "light-dark(#eaf3ee,#202839)",
+  paleBlue: "light-dark(#edf1fa,#202839)",
 };
 
 const number = (value: number) => Math.round(value).toLocaleString("en-IN");
@@ -106,44 +106,44 @@ const CSS = String.raw`
 .ms-kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:${COLORS.green}}
 .ms-intro{max-width:760px;color:${COLORS.muted};font-size:15px;line-height:1.65;margin-bottom:0}
 .ms-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-.ms-chip{border:1px solid ${COLORS.line};background:#fff;border-radius:999px;padding:6px 11px;font-size:11px;color:${COLORS.muted};font-weight:650}
+.ms-chip{border:1px solid ${COLORS.line};background:light-dark(#fff,#171d29);border-radius:999px;padding:6px 11px;font-size:11px;color:${COLORS.muted};font-weight:650}
 .ms-section{margin-top:34px}
 .ms-section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:13px}
 .ms-section-note{font-size:12px;color:${COLORS.muted};line-height:1.5;max-width:560px;margin:0}
 .ms-panel{background:${COLORS.paper};border:1px solid ${COLORS.line};border-radius:16px;padding:18px;min-width:0}
 .ms-story{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(220px,.8fr);gap:14px;margin-top:25px}
-.ms-story-main{background:#eaf2ed;border:1px solid #d7e5db;border-radius:16px;padding:20px}
+.ms-story-main{background:transparent;border:1px solid light-dark(#d7e5db,#2a3449);border-radius:16px;padding:20px}
 .ms-story-main strong{display:block;font:800 clamp(25px,3vw,36px)/1.12 "Bricolage Grotesque",Inter,sans-serif;letter-spacing:-.03em;margin:8px 0}
 .ms-story-main p,.ms-story-side p{font-size:13px;line-height:1.6;color:${COLORS.muted};margin:0}
-.ms-story-side{border:1px solid ${COLORS.line};border-radius:16px;background:#fff;padding:18px}
+.ms-story-side{border:1px solid ${COLORS.line};border-radius:16px;background:light-dark(#fff,#171d29);padding:18px}
 .ms-story-side b{display:block;font-size:27px;letter-spacing:-.03em;margin:7px 0}
 .ms-comparison{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.ms-region{border:1px solid ${COLORS.line};border-radius:14px;padding:16px;background:#fff;min-width:0}
+.ms-region{border:1px solid ${COLORS.line};border-radius:14px;padding:16px;background:light-dark(#fff,#171d29);min-width:0}
 .ms-region-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:14px}
 .ms-region-head span{font-size:11px;color:${COLORS.muted}}
 .ms-region-head strong{font-size:18px}
-.ms-measure{padding:11px 0;border-top:1px solid #edf1ed}
+.ms-measure{padding:11px 0;border-top:1px solid light-dark(#edf1ed,#2a3449)}
 .ms-measure-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:12px}
 .ms-measure-top b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
-.ms-track{height:7px;border-radius:99px;background:#edf1ed;overflow:hidden;margin-top:7px}
+.ms-track{height:7px;border-radius:99px;background:light-dark(#edf1ed,#202839);overflow:hidden;margin-top:7px}
 .ms-track i{display:block;height:100%;border-radius:99px}
 .ms-compare-foot{font-size:11px;color:${COLORS.muted};margin-top:10px;line-height:1.5}
 .ms-control{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.ms-select{border:1px solid #cbd8ce;background:#fff;color:${COLORS.ink};border-radius:9px;padding:9px 12px;font-size:13px;font-weight:650;min-width:180px}
+.ms-select{border:1px solid light-dark(#cbd8ce,#2a3449);background:light-dark(#fff,#171d29);color:${COLORS.ink};border-radius:9px;padding:9px 12px;font-size:13px;font-weight:650;min-width:180px}
 .ms-tabs{display:flex;flex-wrap:wrap;gap:6px}
-.ms-tabs button{border:1px solid ${COLORS.line};background:#fff;color:${COLORS.muted};border-radius:8px;padding:8px 11px;font-size:12px;font-weight:700}
+.ms-tabs button{border:1px solid ${COLORS.line};background:light-dark(#fff,#171d29);color:${COLORS.muted};border-radius:8px;padding:8px 11px;font-size:12px;font-weight:700}
 .ms-tabs button[aria-pressed=true]{background:${COLORS.ink};border-color:${COLORS.ink};color:#fff}
 .ms-district-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:14px}
 .ms-rank-list{display:grid;gap:3px}
 .ms-rank-row{display:grid;grid-template-columns:26px minmax(90px,130px) minmax(70px,1fr) 90px;align-items:center;gap:10px;padding:9px 7px;border-radius:9px;border:0;background:transparent;text-align:left;color:inherit;width:100%}
-.ms-rank-row:hover,.ms-rank-row[aria-pressed=true]{background:#f0f5f0}
+.ms-rank-row:hover,.ms-rank-row[aria-pressed=true]{background:light-dark(#f0f5f0,#202839)}
 .ms-rank-num{font-size:11px;color:${COLORS.muted};font-variant-numeric:tabular-nums}
 .ms-rank-name{font-size:12px;font-weight:700}
 .ms-rank-value{text-align:right;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
-.ms-rank-track{height:7px;background:#edf1ed;border-radius:99px;overflow:hidden}
+.ms-rank-track{height:7px;background:light-dark(#edf1ed,#202839);border-radius:99px;overflow:hidden}
 .ms-rank-track i{display:block;height:100%;background:${COLORS.green};border-radius:99px}
 .ms-reference{font-size:11px;color:${COLORS.muted};margin-top:12px;line-height:1.5}
-.ms-profile{background:#f8faf7;border:1px solid ${COLORS.line};border-radius:14px;padding:17px}
+.ms-profile{background:light-dark(#f8faf7,#171d29);border:1px solid ${COLORS.line};border-radius:14px;padding:17px}
 .ms-profile-top{display:flex;justify-content:space-between;align-items:start;gap:10px}
 .ms-profile-top strong{font:800 24px "Bricolage Grotesque",Inter,sans-serif}
 .ms-rank-pill{font-size:10px;font-weight:800;background:${COLORS.paleGreen};color:${COLORS.green};padding:6px 9px;border-radius:99px;white-space:nowrap}
@@ -153,16 +153,16 @@ const CSS = String.raw`
 .ms-up{color:${COLORS.green}}.ms-down{color:${COLORS.red}}
 .ms-profile-line{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid ${COLORS.line};font-size:12px}
 .ms-profile-line span{color:${COLORS.muted}}
-.ms-table-wrap{overflow:auto;border:1px solid ${COLORS.line};border-radius:14px;background:#fff}
+.ms-table-wrap{overflow:auto;border:1px solid ${COLORS.line};border-radius:14px;background:light-dark(#fff,#171d29)}
 .ms-table{width:100%;border-collapse:collapse;min-width:650px;font-size:12px}
-.ms-table th,.ms-table td{padding:11px 13px;border-bottom:1px solid #edf1ed;text-align:right;white-space:nowrap}
+.ms-table th,.ms-table td{padding:11px 13px;border-bottom:1px solid light-dark(#edf1ed,#2a3449);text-align:right;white-space:nowrap}
 .ms-table th:first-child,.ms-table td:first-child{text-align:left}
-.ms-table th{background:#f7f9f6;color:${COLORS.muted};font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+.ms-table th{background:light-dark(#f7f9f6,#171d29);color:${COLORS.muted};font-size:10px;text-transform:uppercase;letter-spacing:.06em}
 .ms-table tr:last-child td{border-bottom:0}
-.ms-table tr.is-selected td{background:#f0f5f0;font-weight:750}
+.ms-table tr.is-selected td{background:light-dark(#f0f5f0,#202839);font-weight:750}
 .ms-sort{border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer}
 .ms-insights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.ms-insight{border:1px solid ${COLORS.line};border-radius:13px;padding:15px;background:#fff}
+.ms-insight{border:1px solid ${COLORS.line};border-radius:13px;padding:15px;background:light-dark(#fff,#171d29)}
 .ms-insight small{display:block;text-transform:uppercase;letter-spacing:.08em;font-size:9px;color:${COLORS.green};font-weight:800}
 .ms-insight strong{display:block;font-size:17px;line-height:1.3;margin:8px 0}
 .ms-insight p{font-size:11px;line-height:1.55;color:${COLORS.muted};margin:0}
@@ -499,7 +499,7 @@ export default function Page() {
             <h2>District data table</h2>
             <p className="ms-section-note">Sort any column to inspect the underlying values. Select a row to update the district profile above.</p>
           </div>
-          <button className="ms-tabs" onClick={exportCsv} style={{ border: "1px solid #dce5de", background: "#fff", borderRadius: 8, padding: "9px 12px", color: COLORS.ink, fontSize: 12, fontWeight: 750 }}>
+          <button className="ms-tabs" onClick={exportCsv} style={{ border: "1px solid light-dark(#dce5de,#2a3449)", background: "light-dark(#fff,#171d29)", borderRadius: 8, padding: "9px 12px", color: COLORS.ink, fontSize: 12, fontWeight: 750 }}>
             Download CSV
           </button>
         </div>

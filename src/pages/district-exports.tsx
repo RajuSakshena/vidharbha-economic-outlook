@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { isVidarbhaDistrict } from "../vidarbha";
+import { isVidarbhaDistrict, USD_INR } from "../vidarbha";
 
 const CSS = String.raw`
 .dp {
   max-width: 1380px;
   margin: 0 auto;
   padding: 25px 26px 60px;
-  color: #16181c;
+  color: light-dark(#16181c,#eef2f8);
   font-family: "IBM Plex Sans", Inter, system-ui, sans-serif;
 }
 .dp * {
@@ -28,7 +28,7 @@ const CSS = String.raw`
   align-items: center;
   gap: 7px;
   text-decoration: none;
-  color: #626a75;
+  color: light-dark(#626a75,#b8c4d8);
   font-size: 14px;
   font-weight: 750;
   margin: 4px 0 18px;
@@ -39,14 +39,14 @@ const CSS = String.raw`
   align-items: flex-end;
   gap: 24px;
   padding: 8px 0 22px;
-  border-bottom: 1px solid #dfe8e1;
+  border-bottom: 1px solid light-dark(#dfe8e1,#2a3449);
 }
 .dp-kicker {
   font-size: 13px;
   font-weight: 850;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #2e4568;
+  color: light-dark(#2e4568,#619aef);
 }
 .dp h1 {
   font:
@@ -54,25 +54,25 @@ const CSS = String.raw`
     sans-serif;
   letter-spacing: -0.02em;
   margin: 9px 0;
-  color: #16181c;
+  color: light-dark(#16181c,#eef2f8);
 }
 .dp-hero p {
   font-size: 16px;
   line-height: 1.7;
-  color: #646c77;
+  color: light-dark(#646c77,#b8c4d8);
   max-width: 760px;
   margin: 0;
 }
 .dp-period {
   min-width: 135px;
   text-align: right;
-  color: #7d8793;
+  color: light-dark(#7d8793,#b8c4d8);
   font-size: 13px;
   line-height: 1.5;
 }
 .dp-period b {
   display: block;
-  color: #2d4365;
+  color: light-dark(#2d4365,#6199ef);
   font:
     800 26px/1.1 "Bricolage Grotesque",
     sans-serif;
@@ -84,15 +84,15 @@ const CSS = String.raw`
   gap: 10px;
   flex-wrap: wrap;
   padding: 13px;
-  background: #f6f8f4;
-  border: 1px solid #dfe8e1;
+  background: light-dark(#f6f8f4,#171d29);
+  border: 1px solid light-dark(#dfe8e1,#2a3449);
   border-radius: 13px;
   margin: 15px 0;
 }
 .dp-controls label {
   display: grid;
   gap: 5px;
-  color: #6e7884;
+  color: light-dark(#6e7884,#b8c4d8);
   font-size: 13px;
   font-weight: 850;
   letter-spacing: 0.1em;
@@ -101,18 +101,18 @@ const CSS = String.raw`
 .dp-controls select,
 .dp-controls input {
   min-width: 150px;
-  border: 1px solid #dce5de;
+  border: 1px solid light-dark(#dce5de,#2a3449);
   border-radius: 8px;
   padding: 9px 10px;
-  background: #fbfcfa;
-  color: #16181c;
+  background: light-dark(#fbfcfa,#171d29);
+  color: light-dark(#16181c,#eef2f8);
   font-size: 14px;
 }
 .dp-reset {
   margin-left: auto;
-  border: 1px solid #d5e1d9;
-  background: #f4f8f5;
-  color: #16181c;
+  border: 1px solid light-dark(#d5e1d9,#2a3449);
+  background: light-dark(#f4f8f5,#171d29);
+  color: light-dark(#16181c,#eef2f8);
   border-radius: 8px;
   padding: 9px 12px;
   font-size: 14px;
@@ -126,8 +126,8 @@ const CSS = String.raw`
 }
 .dp-kpi,
 .dp-card {
-  background: #f6f8f4;
-  border: 1px solid #dfe8e1;
+  background: light-dark(#f6f8f4,#171d29);
+  border: 1px solid light-dark(#dfe8e1,#2a3449);
   border-radius: 15px;
   padding: 16px;
   min-width: 0;
@@ -137,14 +137,14 @@ const CSS = String.raw`
   display: block;
   font-size: 13px;
   font-weight: 750;
-  color: #6f7884;
+  color: light-dark(#6f7884,#b8c4d8);
 }
 .dp-kpi strong {
   display: block;
   font:
     800 clamp(22px, 2.4vw, 32px) / 1.1 "Bricolage Grotesque",
     sans-serif;
-  color: #16181c;
+  color: light-dark(#16181c,#eef2f8);
   margin: 8px 0 5px;
   white-space: nowrap;
   overflow: hidden;
@@ -153,7 +153,7 @@ const CSS = String.raw`
 .dp-kpi small {
   font-size: 13px;
   line-height: 1.4;
-  color: #88919c;
+  color: light-dark(#88919c,#b8c4d8);
 }
 .dp-grid {
   display: grid;
@@ -173,12 +173,12 @@ const CSS = String.raw`
     800 26px/1 "Bricolage Grotesque",
     sans-serif;
   margin: 5px 0 7px;
-  color: #16181c;
+  color: light-dark(#16181c,#eef2f8);
 }
 .dp-card-head p {
   font-size: 14px;
   line-height: 1.5;
-  color: #747e8b;
+  color: light-dark(#747e8b,#b8c4d8);
   margin: 0;
   max-width: 650px;
 }
@@ -187,13 +187,13 @@ const CSS = String.raw`
   font-weight: 850;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: #2e4568;
+  color: light-dark(#2e4568,#619aef);
 }
 .dp-pill {
   display: inline-block;
-  border: 1px solid #dce7df;
-  background: #edf4ef;
-  color: #606872;
+  border: 1px solid light-dark(#dce7df,#2a3449);
+  background: light-dark(#edf4ef,#202839);
+  color: light-dark(#606872,#b8c4d8);
   border-radius: 99px;
   padding: 5px 9px;
   font-size: 13px;
@@ -219,7 +219,7 @@ const CSS = String.raw`
 }
 .dp-track {
   height: 12px;
-  background: #edf2ee;
+  background: light-dark(#edf2ee,#202839);
   border-radius: 99px;
   overflow: hidden;
 }
@@ -227,18 +227,18 @@ const CSS = String.raw`
   display: block;
   height: 100%;
   border-radius: 99px;
-  background: linear-gradient(90deg, #2d4365, #6688bc);
+  background: linear-gradient(90deg, light-dark(#2d4365,#6199ef), light-dark(#6688bc,#7dabf2));
 }
 .dp-bar-value {
   font:
     500 9px "IBM Plex Sans",
     monospace;
   text-align: right;
-  color: #4d545d;
+  color: light-dark(#4d545d,#b8c4d8);
   white-space: nowrap;
 }
 .dp-callout {
-  background: #16181c;
+  background: light-dark(#16181c,#1b2a4d);
   color: #fff;
   border-radius: 15px;
   padding: 20px;
@@ -265,7 +265,7 @@ const CSS = String.raw`
 .dp-table-wrap {
   overflow: auto;
   max-height: 560px;
-  border: 1px solid #e6ede7;
+  border: 1px solid light-dark(#e6ede7,#2a3449);
   border-radius: 10px;
 }
 .dp table {
@@ -277,8 +277,8 @@ const CSS = String.raw`
 .dp th {
   position: sticky;
   top: 0;
-  background: #edf4ef;
-  color: #525963;
+  background: light-dark(#edf4ef,#202839);
+  color: light-dark(#525963,#b8c4d8);
   text-align: right;
   padding: 10px 9px;
   font-size: 13px;
@@ -291,35 +291,35 @@ const CSS = String.raw`
 }
 .dp td {
   padding: 9px;
-  border-top: 1px solid #edf1ee;
+  border-top: 1px solid light-dark(#edf1ee,#2a3449);
   text-align: right;
-  color: #4e545d;
+  color: light-dark(#4e545d,#b8c4d8);
 }
 .dp td:first-child {
   font-weight: 750;
-  color: #16181c;
+  color: light-dark(#16181c,#eef2f8);
 }
 .dp tr:hover td {
-  background: #f7faf7;
+  background: light-dark(#f7faf7,#171d29);
 }
 .dp-note {
   font-size: 13px;
   line-height: 1.65;
-  color: #7f8894;
+  color: light-dark(#7f8894,#b8c4d8);
   margin: 12px 0 0;
 }
 .dp-foot {
-  border-top: 1px solid #dfe8e1;
+  border-top: 1px solid light-dark(#dfe8e1,#2a3449);
   margin-top: 18px;
   padding-top: 12px;
   font-size: 13px;
   line-height: 1.6;
-  color: #848d98;
+  color: light-dark(#848d98,#b8c4d8);
 }
 .dp-empty {
   padding: 28px;
   text-align: center;
-  color: #7f8894;
+  color: light-dark(#7f8894,#b8c4d8);
   font-size: 15px;
 }
 @media (max-width: 850px) {
@@ -379,26 +379,26 @@ const CSS = String.raw`
 .dp .stack{display:flex;height:13px}
 .dp .row>span:last-child{text-align:right}
 @media(max-width:850px){.dp .two{grid-template-columns:1fr}.dp .row{grid-template-columns:100px 1fr 60px}}
-.dp .story{background:#16181c;color:#fff;border-radius:15px;padding:22px;margin-bottom:14px}
+.dp .story{background:light-dark(#16181c,#1b2a4d);color:#fff;border-radius:15px;padding:22px;margin-bottom:14px}
 .dp .story h2{color:#fff;font-size:30px;margin:10px 0}
 .dp .story p{font-size:16px;line-height:1.7;max-width:620px}
 .dp .story-body{display:grid;grid-template-columns:1fr 220px;gap:24px;align-items:center;min-height:250px}
 .dp .dots{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
 .dp .dots i{aspect-ratio:1;border-radius:50%;background:#ffffff2e}
 .dp .dots i.on{background:#e5c18a}
-.dp .story button{border:1px solid #ffffff55;background:transparent;color:#fff;border-radius:8px;padding:8px 12px;margin:4px 6px 0 0}
+.dp .story button{border:1px solid light-dark(#ffffff55,#2a344955);background:transparent;color:#fff;border-radius:8px;padding:8px 12px;margin:4px 6px 0 0}
 .dp .story button[aria-current="step"]{background:#e5c18a;border-color:#e5c18a;color:#16181c}
 .dp .story button:disabled{opacity:.4}
 @media(max-width:700px){.dp .story-body{grid-template-columns:1fr}.dp .dots{max-width:220px}}
 .dp .views{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
-.dp .views button{border:1px solid #d5e1d9;background:#f4f8f5;color:#16181c;border-radius:7px;padding:5px 9px;font-size:13px}
-.dp .views button[aria-pressed="true"]{background:#16181c;color:#fff}
+.dp .views button{border:1px solid light-dark(#d5e1d9,#2a3449);background:light-dark(#f4f8f5,#171d29);color:light-dark(#16181c,#eef2f8);border-radius:7px;padding:5px 9px;font-size:13px}
+.dp .views button[aria-pressed="true"]{background:light-dark(#16181c,#5b8def);color:light-dark(#fff,#08101f)}
 .dp .viz{position:relative}
 .dp .viz svg{display:block;width:100%;height:auto}
-.dp .viz svg text{font-size:12px;fill:#626a75}
-.dp .tip{position:absolute;z-index:5;pointer-events:none;background:#16181c;color:#fff;border-radius:8px;padding:7px 10px;font-size:13px;white-space:nowrap;transform:translate(-50%,-125%)}
+.dp .viz svg text{font-size:12px;fill:light-dark(#626a75,#b8c4d8)}
+.dp .tip{position:absolute;z-index:5;pointer-events:none;background:light-dark(#16181c,#1b2a4d);color:#fff;border-radius:8px;padding:7px 10px;font-size:13px;white-space:nowrap;transform:translate(-50%,-125%)}
 .dp .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
-.dp .tiles div{border:1px solid #dfe8e1;border-radius:10px;padding:10px;font-size:13px}
+.dp .tiles div{border:1px solid light-dark(#dfe8e1,#2a3449);border-radius:10px;padding:10px;font-size:13px}
 .dp .tiles b{display:block;font-size:22px}
 .dp .split{display:flex;flex-direction:column;justify-content:space-between;min-height:430px;max-height:470px;overflow:auto}
 `;
@@ -447,17 +447,17 @@ const add = (l: District[], k: Year) => l.reduce((n, d) => n + d[k], 0);
 const pace = (l: District[]) => pct(add(l, "y26"), add(l, "y25"));
 
 const COLORS = [
-  "#2d4365",
-  "#c5893b",
-  "#5b6fb5",
-  "#b5576b",
-  "#7a9a3a",
-  "#8a68a8",
-  "#486da4",
-  "#a0705a",
-  "#646c77",
-  "#d1a72c",
-  "#16181c",
+  "light-dark(#2d4365,#6199ef)",
+  "light-dark(#c5893b,#efb261)",
+  "light-dark(#5b6fb5,#6181ef)",
+  "light-dark(#b5576b,#ef617f)",
+  "light-dark(#7a9a3a,#c0ef61)",
+  "light-dark(#8a68a8,#ad61ef)",
+  "light-dark(#486da4,#619aef)",
+  "light-dark(#a0705a,#ef8e61)",
+  "light-dark(#646c77,#b8c4d8)",
+  "light-dark(#d1a72c,#efcb61)",
+  "light-dark(#16181c,#eef2f8)",
 ];
 
 function Card({
@@ -548,7 +548,7 @@ function Pie({
       <path
         key={p.name}
         fill={color(i)}
-        stroke="#fff"
+        stroke="light-dark(#fff,#171d29)"
         strokeWidth={0.7}
         {...hover(i)}
         d={`M100 100 L${point(from)} A95 95 0 ${large} 1 ${point(angle)} Z`}
@@ -586,7 +586,7 @@ function Pie({
             <>
               <svg viewBox="0 0 200 200" style={{ maxWidth: 240, margin: "8px auto" }}>
                 {slices}
-                {view === "donut" && <circle cx={100} cy={100} r={52} fill="#fff" />}
+                {view === "donut" && <circle cx={100} cy={100} r={52} fill="light-dark(#fff,#171d29)" />}
               </svg>
               <div className="key">
                 {parts.map((p, i) => (
@@ -617,7 +617,7 @@ function Pie({
                     x2={590}
                     y1={y(max * t)}
                     y2={y(max * t)}
-                    stroke="#e6ede7"
+                    stroke="light-dark(#e6ede7,#2a3449)"
                   />
                   <text x={40} y={y(max * t) + 4} textAnchor="end">
                     {fmt(max * t)}
@@ -627,7 +627,7 @@ function Pie({
               {view === "line" && (
                 <polyline
                   fill="none"
-                  stroke="#2d4365"
+                  stroke="light-dark(#2d4365,#6199ef)"
                   strokeWidth={2.5}
                   points={parts.map((p, i) => `${x(i)},${y(p.value)}`).join(" ")}
                 />
@@ -648,7 +648,7 @@ function Pie({
                       cx={x(i)}
                       cy={y(p.value)}
                       r={6}
-                      fill="#2d4365"
+                      fill="light-dark(#2d4365,#6199ef)"
                       {...hover(i)}
                     />
                   )}
@@ -690,31 +690,24 @@ function Story({ all }: { all: District[] }) {
   const chapters = [
     {
       tab: "Big picture",
-      title: `About ${fmt(pct(add(vid, "y26"), add(all, "y26")), 1)} of every 100 dollars`,
-      text: `Vidarbha’s ${vid.length} districts exported goods worth USD ${fmt(add(vid, "y26"))} million in 2026 so far, out of the state’s USD ${fmt(add(all, "y26"))} million.`,
+      title: `About ₹${fmt(pct(add(vid, "y26"), add(all, "y26")), 1)} of every ₹100`,
+      text: `Vidarbha’s ${vid.length} districts exported goods worth ₹${fmt(add(vid, "y26"))} crore in 2026 so far, out of the state’s ₹${fmt(add(all, "y26"))} crore.`,
       share: pct(add(vid, "y26"), add(all, "y26")),
       dots: "Vidarbha’s share of state exports",
     },
     {
       tab: "Nagpur",
       title: "One district carries the region",
-      text: `Nagpur exported USD ${fmt(nagpur.y26)} million. The other ten Vidarbha districts together make up the rest.`,
+      text: `Nagpur exported ₹${fmt(nagpur.y26)} crore. The other ten Vidarbha districts together make up the rest.`,
       share: pct(nagpur.y26, add(vid, "y26")),
       dots: "Nagpur’s share of Vidarbha exports",
     },
     {
       tab: "Gadchiroli",
       title: "The surprise",
-      text: `Gadchiroli has already exported USD ${fmt(gad.y26)} million in part of 2026, against USD ${fmt(gad.y25)} million in all of 2025. The data does not say why.`,
+      text: `Gadchiroli has already exported ₹${fmt(gad.y26)} crore in part of 2026, against ₹${fmt(gad.y25)} crore in all of 2025. The data does not say why.`,
       share: pct(gad.y26, add(vid, "y26")),
       dots: "Gadchiroli’s share of Vidarbha exports",
-    },
-    {
-      tab: "Read with care",
-      title: "2026 is not over",
-      text: `Vidarbha has reached ${fmt(pace(vid), 0)}% of its 2025 figure, and the state ${fmt(pace(all), 0)}%. A lower 2026 number is not yet a fall.`,
-      share: pace(vid),
-      dots: "Vidarbha’s 2026 YTD against 2025",
     },
   ];
   const c = chapters[step];
@@ -774,11 +767,12 @@ export default function DistrictExports() {
         return r.json();
       })
       .then((j) => {
+        const crore = (usdMillion: number) => (usdMillion * USD_INR) / 10;
         const rows: District[] = j.records.map((r: any) => ({
           name: r.district_name,
           vid: isVidarbhaDistrict(r.district_name),
-          y25: r.export_2025_usd_million,
-          y26: r.export_2026_ytd_usd_million,
+          y25: crore(r.export_2025_usd_million),
+          y26: crore(r.export_2026_ytd_usd_million),
           share: r.share_2026_percent,
         }));
         setOther(rows.find((d) => d.name === "Unspecified") ?? { y25: 0, y26: 0 });
@@ -820,8 +814,8 @@ export default function DistrictExports() {
   const stateTotal = (k: Year) => add(all, k) + other[k];
 
   const lines: [string, (l: District[]) => string][] = [
-    ["2025 (USD million)", (l) => fmt(add(l, "y25"))],
-    ["2026 YTD (USD million)", (l) => fmt(add(l, "y26"))],
+    ["2025 (₹ crore)", (l) => fmt(add(l, "y25"))],
+    ["2026 YTD (₹ crore)", (l) => fmt(add(l, "y26"))],
     ["2026 YTD as % of 2025", (l) => `${fmt(pace(l), 1)}%`],
     [
       "Share of districts’ total, 2025",
@@ -843,7 +837,7 @@ export default function DistrictExports() {
           <div
             className="row"
             key={k}
-            title={`${d.name}, ${YEARS[k]}: USD ${fmt(d[k])} million`}
+            title={`${d.name}, ${YEARS[k]}: ₹${fmt(d[k])} crore`}
           >
             <span>{YEARS[k]}</span>
             <span className="stack">
@@ -861,7 +855,7 @@ export default function DistrictExports() {
     ));
 
   const download = () => {
-    const csv = ["District,Region,2025 USD mn,2026 YTD USD mn,Share 2026 %"]
+    const csv = ["District,Region,2025 INR crore,2026 YTD INR crore,Share 2026 %"]
       .concat(
         rows.map((d) =>
           [
@@ -892,7 +886,7 @@ export default function DistrictExports() {
           <h1>District Exports</h1>
           <p>
             Vidarbha’s exports by district, compared with the rest of Maharashtra. Values
-            in USD million.
+            in ₹ crore, converted at ₹{USD_INR} per US dollar.
           </p>
         </div>
         <div className="dp-period">
@@ -936,17 +930,17 @@ export default function DistrictExports() {
         <Kpi
           label={`Vidarbha exports, ${YEARS[year]}`}
           value={fmt(add(vid, year))}
-          detail="USD million"
+          detail="₹ crore"
         />
         <Kpi
           label="Share of Maharashtra"
           value={`${fmt(pct(add(vid, year), stateTotal(year)), 1)}%`}
-          detail={`State total USD ${fmt(stateTotal(year))} million`}
+          detail={`State total ₹${fmt(stateTotal(year))} crore`}
         />
         <Kpi
           label="Top Vidarbha district"
           value={sorted(vid, year)[0].name}
-          detail={`USD ${fmt(sorted(vid, year)[0][year])} million`}
+          detail={`₹${fmt(sorted(vid, year)[0][year])} crore`}
         />
         <Kpi
           label="2026 YTD vs 2025"
@@ -958,7 +952,7 @@ export default function DistrictExports() {
       <div className="two">
         <Pie
           title="Vidarbha vs rest"
-          note={`${YEARS[year]}, USD million`}
+          note={`${YEARS[year]}, ₹ crore`}
           parts={[
             { name: "Vidarbha", value: add(vid, year) },
             { name: "Rest of Maharashtra", value: add(rest, year) },
@@ -1035,7 +1029,7 @@ export default function DistrictExports() {
         </div>
       </Card>
 
-      <Card title="Compare two districts" note="USD million, 2025 and 2026 YTD.">
+      <Card title="Compare two districts" note="₹ crore, 2025 and 2026 YTD.">
         <div className="dp-controls">
           <Select label="First" value={a} onChange={setA} options={names} />
           <Select label="Second" value={b} onChange={setB} options={names} />
@@ -1095,7 +1089,8 @@ export default function DistrictExports() {
 
       <p className="dp-foot">
         Source: District-wise share of exports (District-wise_share_% Export.csv). The
-        source does not state the month up to which 2026 is counted.
+        source does not state the month up to which 2026 is counted. Source values are in
+        US dollars, converted here at ₹{USD_INR} per dollar (23 December 2026) for both years.
       </p>
     </main>
   );

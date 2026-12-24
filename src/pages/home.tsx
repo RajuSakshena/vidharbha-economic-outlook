@@ -1,26 +1,29 @@
+import { USD_INR } from "../vidarbha";
 // VIA District Intelligence — Home Dashboard
 // Everything for the overview page (layout, map, animation, KPIs, stories and topic cards)
 // is contained in this file. Original JSON and GeoJSON remain in public/data for easy updates.
 
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { geoArea, geoMercator, geoPath } from "d3-geo";
+import { Bars, Columns, Donut, Gauge, type Row } from "../components/charts";
+import { normalizeDistrict } from "../vidarbha";
 
 const PAGE_CSS = String.raw`
 :root {
   font-family: "IBM Plex Sans", Inter, system-ui, sans-serif;
-  color: #16181c;
-  background: #e5eae2;
+  color: light-dark(#16181c,#eef2f8);
+  background: light-dark(#e5eae2,#0e121a);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --ink: #16181c;
-  --muted: #646d78;
-  --line: #dfe6e1;
-  --paper: #fff;
-  --canvas: #e5eae2;
-  --teal: #2d4365;
-  --teal-dark: #16181c;
-  --amber: #d9a21b;
-  --soft: #e9f1ed;
+  --ink: light-dark(#16181c,#eef2f8);
+  --muted: light-dark(#646d78,#b8c4d8);
+  --line: light-dark(#dfe6e1,#2a3449);
+  --paper: light-dark(#fff,#171d29);
+  --canvas: light-dark(#e5eae2,#0e121a);
+  --teal: light-dark(#2d4365,#6199ef);
+  --teal-dark: light-dark(#16181c,#eef2f8);
+  --amber: light-dark(#d9a21b,#efc661);
+  --soft: light-dark(#e9f1ed,#202839);
 }
 * {
   box-sizing: border-box;
@@ -61,7 +64,7 @@ a {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #67707c;
+  color: light-dark(#67707c,#b8c4d8);
   font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -71,7 +74,7 @@ a {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #d59a4b;
+  background: light-dark(#d59a4b,#f2c07d);
 }
 .hm h1 {
   font:
@@ -79,13 +82,13 @@ a {
     sans-serif;
   letter-spacing: -0.02em;
   margin: 15px 0 14px;
-  color: #16181c;
+  color: light-dark(#16181c,#eef2f8);
   max-width: 650px;
 }
 .hm-hero-copy > p {
   font-size: 18px;
   line-height: 1.65;
-  color: #606974;
+  color: light-dark(#606974,#b8c4d8);
   max-width: 610px;
   margin: 0;
 }
@@ -96,14 +99,14 @@ a {
   flex-wrap: wrap;
   margin-top: 19px;
   padding: 7px 11px;
-  background: #e8f0eb;
-  border: 1px solid #dce8e0;
+  background: light-dark(#e8f0eb,#202839);
+  border: 1px solid light-dark(#dce8e0,#2a3449);
   border-radius: 99px;
   font-size: 14px;
-  color: #4e555e;
+  color: light-dark(#4e555e,#b8c4d8);
 }
 .hm-selected b {
-  color: #16181c;
+  color: light-dark(#16181c,#eef2f8);
 }
 .hm-district-chips {
   display: flex;
@@ -112,12 +115,12 @@ a {
   margin-top: 17px;
 }
 .hm-district-chips button {
-  background: #f6f8f4;
-  border: 1px solid #dce5df;
+  background: light-dark(#f6f8f4,#171d29);
+  border: 1px solid light-dark(#dce5df,#2a3449);
   border-radius: 99px;
   padding: 7px 11px;
   font-size: 14px;
-  color: #555c66;
+  color: light-dark(#555c66,#b8c4d8);
   transition:
     background 0.18s,
     border-color 0.18s,
@@ -128,12 +131,12 @@ a {
   border-color: #a4aab3;
 }
 .hm-district-chips button[aria-pressed="true"] {
-  background: #16181c;
-  color: #fff;
-  border-color: #16181c;
+  background: light-dark(#16181c,#5b8def);
+  color: light-dark(#fff,#08101f);
+  border-color: light-dark(#16181c,#4a5874);
 }
 .hm-map-wrap {
-  background: #f6f8f4;
+  background: light-dark(#f6f8f4,#171d29);
   border: 1px solid var(--line);
   border-radius: 22px;
   padding: 15px 16px 10px;
@@ -156,30 +159,30 @@ a {
 }
 .hm-map-head b {
   font-size: 16px;
-  color: #16181c;
+  color: light-dark(#16181c,#eef2f8);
 }
 .hm-map-stage {
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.09em;
-  color: #6a737e;
-  background: #edf4ef;
+  color: light-dark(#6a737e,#b8c4d8);
+  background: light-dark(#edf4ef,#202839);
   padding: 6px 9px;
   border-radius: 99px;
 }
 .hm-map-stage.stage-zooming {
-  background: #fff2df;
-  color: #9a6827;
+  background: light-dark(#fff2df,#202839);
+  color: light-dark(#9a6827,#efb261);
 }
 .hm-map-stage.stage-vidarbha {
-  background: #e4f1eb;
-  color: #2d4365;
+  background: light-dark(#e4f1eb,#202839);
+  color: light-dark(#2d4365,#6199ef);
 }
 .hm-map-replay {
-  border: 1px solid #dfe8e2;
-  background: #f6f8f4;
+  border: 1px solid light-dark(#dfe8e2,#2a3449);
+  background: light-dark(#f6f8f4,#171d29);
   border-radius: 99px;
-  color: #545b64;
+  color: light-dark(#545b64,#b8c4d8);
   font-size: 14px;
   font-weight: 700;
   padding: 8px 12px;
@@ -189,16 +192,16 @@ a {
     transform 0.2s;
 }
 .hm-map-replay:hover {
-  background: #edf4ef;
+  background: light-dark(#edf4ef,#202839);
   transform: translateY(-1px);
 }
 .hm-map-canvas {
   position: relative;
   background: radial-gradient(
     ellipse at center,
-    #f8faf7 0%,
-    #f1f5f1 76%,
-    #edf2ee 100%
+    light-dark(#f8faf7,#171d29) 0%,
+    light-dark(#f1f5f1,#202839) 76%,
+    light-dark(#edf2ee,#202839) 100%
   );
   border-radius: 14px;
   overflow: hidden;
@@ -213,18 +216,18 @@ a {
   overflow: visible;
 }
 .hm-map-wrap .st {
-  fill: #e9eeea;
-  stroke: #fff;
+  fill: light-dark(#e9eeea,#202839);
+  stroke: light-dark(#fff,#2a3449);
   stroke-width: 1.25;
   vector-effect: non-scaling-stroke;
 }
 .hm-map-wrap .st.mh {
-  fill: #dce9df;
+  fill: light-dark(#dce9df,#2b354a);
   stroke: #959da7;
   stroke-width: 1.8;
 }
 .hm-map-wrap .ds {
-  stroke: #fff;
+  stroke: light-dark(#fff,#2a3449);
   stroke-width: 1.6;
   vector-effect: non-scaling-stroke;
   cursor: pointer;
@@ -234,12 +237,34 @@ a {
     opacity 0.2s;
 }
 .hm-map-wrap .ds:hover {
-  stroke: #16181c;
+  stroke: light-dark(#16181c,#4a5874);
   stroke-width: 3;
 }
 .hm-map-wrap .hm-district-hit:focus-visible path {
-  stroke: #16181c;
+  stroke: light-dark(#16181c,#4a5874);
   stroke-width: 3;
+}
+.hm-map-wrap .hm-district-hit,
+.hm-map-wrap .hm-district-hit:focus,
+.hm-map-wrap .hm-district-hit:focus-visible,
+.hm-map-wrap .ds:focus {
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-theme="dark"] .hm-map-wrap .ds {
+  stroke: #6f86b5;
+  stroke-width: 1.2;
+}
+[data-theme="dark"] .hm-map-wrap .st {
+  stroke: #2a3449;
+}
+.hm-map-wrap .ds-selected {
+  fill: none;
+  stroke: light-dark(#16181c,#eef2f8);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
 }
 .hm-map-wrap .hm-district-hit.dim {
   opacity: 0.42;
@@ -254,10 +279,10 @@ a {
     Inter,
     sans-serif;
   letter-spacing: 0.025em;
-  fill: #626b76;
+  fill: light-dark(#626b76,#b8c4d8);
   text-anchor: middle;
   paint-order: stroke;
-  stroke: #f7faf6;
+  stroke: light-dark(#f7faf6,#2a3449);
   stroke-width: 5px;
   stroke-linejoin: round;
 }
@@ -266,7 +291,7 @@ a {
   transition: opacity 650ms ease;
 }
 .hm-map-wrap .vidarbha-focus-frame rect {
-  fill: #d9a21b;
+  fill: light-dark(#d9a21b,#efc661);
   fill-opacity: 0.05;
   stroke: #c68b3e;
   stroke-width: 2;
@@ -278,10 +303,10 @@ a {
     800 16px "IBM Plex Sans",
     Inter,
     sans-serif;
-  fill: #98692e;
+  fill: light-dark(#98692e,#efb061);
   letter-spacing: 0.12em;
   paint-order: stroke;
-  stroke: #fff;
+  stroke: light-dark(#fff,#2a3449);
   stroke-width: 5px;
 }
 .hm-map-wrap .vidarbha-district-labels {
@@ -294,7 +319,7 @@ a {
   opacity: 0.95;
 }
 .hm-map-wrap .district-label-callout rect {
-  fill: #fff;
+  fill: light-dark(#fff,#171d29);
   fill-opacity: 0.99;
   stroke: #858e9a;
   stroke-width: 1.5;
@@ -307,13 +332,13 @@ a {
     sans-serif;
   text-anchor: middle;
   dominant-baseline: central;
-  fill: #16181c;
+  fill: light-dark(#16181c,#eef2f8);
   letter-spacing: -0.025em;
 }
 .hm-map-foot {
   font-size: 13px;
-  color: #717b88;
-  border-top: 1px solid #edf1ee;
+  color: light-dark(#717b88,#b8c4d8);
+  border-top: 1px solid light-dark(#edf1ee,#2a3449);
   padding-top: 10px;
   margin-top: 5px;
   display: flex;
@@ -334,11 +359,11 @@ a {
     800 36px/1 "Bricolage Grotesque",
     sans-serif;
   margin: 5px 0 0;
-  color: #16181c;
+  color: light-dark(#16181c,#eef2f8);
 }
 .hm-section-head p {
   font-size: 14px;
-  color: #79838f;
+  color: light-dark(#79838f,#b8c4d8);
   max-width: 390px;
   margin: 0;
   line-height: 1.5;
@@ -360,7 +385,7 @@ a {
 }
 .kpi {
   min-height: 100px;
-  background: #f6f8f4;
+  background: light-dark(#f6f8f4,#171d29);
   border: 1px solid var(--line);
   border-radius: 13px;
   padding: 14px 16px;
@@ -371,7 +396,7 @@ a {
 }
 .kpi > span {
   font-size: 14px;
-  color: #6e7884;
+  color: light-dark(#6e7884,#b8c4d8);
   font-weight: 650;
 }
 .kpi > strong {
@@ -385,13 +410,13 @@ a {
 }
 .kpi small {
   font-size: 14px;
-  color: #87909b;
+  color: light-dark(#87909b,#b8c4d8);
 }
 .kpi-ink > strong {
   color: var(--ink);
 }
 .kpi-amber > strong {
-  color: #ad7735;
+  color: light-dark(#ad7735,#efaf61);
 }
 .story-teasers {
   display: grid;
@@ -403,7 +428,7 @@ a {
   flex-direction: column;
   min-height: 210px;
   text-decoration: none;
-  background: #16181c;
+  background: light-dark(#16181c,#1b2a4d);
   color: #fff;
   border-radius: 17px;
   padding: 18px;
@@ -414,12 +439,12 @@ a {
     box-shadow 0.2s;
 }
 .story-teaser:nth-child(2) {
-  background: #e9f1eb;
-  color: #16181c;
+  background: light-dark(#e9f1eb,#202839);
+  color: light-dark(#16181c,#eef2f8);
 }
 .story-teaser:nth-child(3) {
-  background: #f1eadf;
-  color: #4c3b26;
+  background: light-dark(#f1eadf,#202839);
+  color: light-dark(#4c3b26,#efb061);
 }
 .story-teaser:hover {
   transform: translateY(-3px);
@@ -429,10 +454,10 @@ a {
   color: #a4b8d7;
 }
 .story-teaser:nth-child(2) .eyebrow {
-  color: #37537c;
+  color: light-dark(#37537c,#619bef);
 }
 .story-teaser:nth-child(3) .eyebrow {
-  color: #a97738;
+  color: light-dark(#a97738,#efb061);
 }
 .story-teaser h3 {
   font:
@@ -473,7 +498,7 @@ a {
   flex-direction: column;
   gap: 9px;
   min-height: 170px;
-  background: #f6f8f4;
+  background: light-dark(#f6f8f4,#171d29);
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 16px;
@@ -497,7 +522,7 @@ a {
 .topic-tag {
   font-size: 13px;
   font-weight: 800;
-  color: #89919c;
+  color: light-dark(#89919c,#b8c4d8);
   letter-spacing: 0.12em;
 }
 .topic-arrow {
@@ -506,8 +531,8 @@ a {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: #edf3ef;
-  color: #2f476c;
+  background: light-dark(#edf3ef,#202839);
+  color: light-dark(#2f476c,#6199ef);
   font-size: 16px;
 }
 .topic-card h3 {
@@ -515,12 +540,12 @@ a {
     800 24px/1 "Bricolage Grotesque",
     sans-serif;
   margin: 2px 0;
-  color: #16181c;
+  color: light-dark(#16181c,#eef2f8);
 }
 .topic-card p {
   font-size: 14px;
   line-height: 1.5;
-  color: #6f7884;
+  color: light-dark(#6f7884,#b8c4d8);
   margin: 0;
 }
 .topic-card-bottom {
@@ -530,24 +555,24 @@ a {
   gap: 10px;
   margin-top: auto;
   padding-top: 9px;
-  border-top: 1px solid #edf1ee;
+  border-top: 1px solid light-dark(#edf1ee,#2a3449);
 }
 .topic-card-bottom b {
   font:
     700 14px "IBM Plex Sans",
     monospace;
-  color: #16181c;
+  color: light-dark(#16181c,#eef2f8);
 }
 .topic-card-bottom small {
   font-size: 13px;
-  color: #858e9a;
+  color: light-dark(#858e9a,#b8c4d8);
   text-align: right;
   line-height: 1.4;
 }
 .home-source-note {
   font-size: 13px;
   line-height: 1.6;
-  color: #87909b;
+  color: light-dark(#87909b,#b8c4d8);
   margin-top: 20px;
 }
 .home-coverage {
@@ -560,8 +585,8 @@ a {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #edf3ef;
-  border: 1px solid #e0e9e3;
+  background: light-dark(#edf3ef,#202839);
+  border: 1px solid light-dark(#e0e9e3,#2a3449);
   border-radius: 12px;
   padding: 11px 13px;
   min-width: 0;
@@ -570,13 +595,13 @@ a {
   font:
     800 22px/1 "Bricolage Grotesque",
     sans-serif;
-  color: #16181c;
+  color: light-dark(#16181c,#eef2f8);
   white-space: nowrap;
 }
 .home-coverage span {
   font-size: 13px;
   line-height: 1.4;
-  color: #67707c;
+  color: light-dark(#67707c,#b8c4d8);
 }
 .story-teaser .teaser-stat {
   display: block;
@@ -595,7 +620,7 @@ a {
 }
 .home-period-note {
   font-size: 13px;
-  color: #7f8894;
+  color: light-dark(#7f8894,#b8c4d8);
   line-height: 1.5;
   margin: 8px 0 0;
 }
@@ -735,16 +760,6 @@ a {
 `;
 
 type JsonRecord = Record<string, any>;
-type TopicMetric = {
-  file: string;
-  key: string;
-  label: string;
-  unit?: string;
-  period: string;
-  aggregate?: "sum" | "average";
-  extra?: string;
-};
-
 const DIVISION: Record<string, string> = {
   Akola: "Amravati",
   Amravati: "Amravati",
@@ -759,62 +774,6 @@ const DIVISION: Record<string, string> = {
   Wardha: "Nagpur",
 };
 const DISTRICTS = Object.keys(DIVISION);
-
-const TOPICS: [string, string, string, string][] = [
-  [
-    "establishment-indicators",
-    "Enterprises & jobs",
-    "Establishments, workers, wages, GVA and women’s participation",
-    "ECONOMY",
-  ],
-  [
-    "credit-plan",
-    "District credit plan",
-    "Institutional credit planned across districts for 2025–26",
-    "ECONOMY",
-  ],
-  [
-    "uam-msme",
-    "UAM applications",
-    "Micro, small and medium enterprise applications in the UAM extract",
-    "ECONOMY",
-  ],
-  [
-    "uam-msme-units",
-    "Manufacturing & services",
-    "Recorded manufacturing and service unit mix in the UAM extract",
-    "ECONOMY",
-  ],
-];
-
-const TOPIC_METRICS: Record<string, TopicMetric> = {
-  "establishment-indicators": {
-    file: "1789033680295_maharashtra",
-    key: "number_of_establishments",
-    label: "recorded establishments",
-    period: "Source year not stated",
-  },
-  "credit-plan": {
-    file: "district_wise_annual_credit_plan",
-    key: "total_plan",
-    label: "planned credit",
-    unit: "₹ cr",
-    period: "2025–26",
-  },
-  "uam-msme": {
-    file: "uam_msme",
-    key: "TotalNoOfApplication",
-    label: "UAM applications",
-    period: "Feb 2022 source extract",
-  },
-  "uam-msme-units": {
-    file: "uam_msme_manufacturing_and_service_unit",
-    key: "TotalManufacturingUnit",
-    label: "manufacturing & service units",
-    period: "11 Feb 2022 extract",
-    extra: "TotalServiceUnit",
-  },
-};
 
 const STATE_LABELS = new Set([
   "Rajasthan",
@@ -876,11 +835,6 @@ function compact(value: number, decimals = 1) {
   if (Math.abs(value) >= 1_000) return `${numberFormat(value / 1_000, decimals)}k`;
   return numberFormat(value, decimals);
 }
-function average(values: number[]) {
-  const valid = values.filter(Number.isFinite);
-  return valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : NaN;
-}
-
 function toNumber(value: unknown): number {
   if (value == null || value === "") return NaN;
   const parsed = Number(String(value).replace(/,/g, "").trim());
@@ -898,21 +852,6 @@ function readMetric(
   if (!extra) return primary;
   const secondary = toNumber(row[extra]);
   return Number.isFinite(secondary) ? primary + secondary : NaN;
-}
-
-function sumDistrictMetric(
-  json: any,
-  key: string,
-  extra?: string,
-  selected = "",
-): number {
-  const records = recordsFrom(json);
-  if (selected) return readMetric(findDistrictRecord(records, selected), key, extra);
-  const values = DISTRICTS.map((district) =>
-    readMetric(findDistrictRecord(records, district), key, extra),
-  );
-  const valid = values.filter(Number.isFinite);
-  return valid.length ? valid.reduce((total, value) => total + value, 0) : NaN;
 }
 
 function normalize(value: unknown) {
@@ -996,6 +935,7 @@ function IndiaMap({
   const svgRef = useRef<SVGSVGElement>(null);
   const [stage, setStage] = useState<"india" | "zooming" | "vidarbha">("india");
   const [replayKey, setReplayKey] = useState(0);
+  const [hovered, setHovered] = useState("");
 
   const mapModel = useMemo(() => {
     if (!india?.features || !vidarbha?.features) return null;
@@ -1115,7 +1055,7 @@ function IndiaMap({
     const error = india?.__loadError || vidarbha?.__loadError;
     return (
       <div className="hm-map-canvas">
-        <p style={{ padding: 24, color: "#6e7884", fontSize: 12, textAlign: "center" }}>
+        <p style={{ padding: 24, color: "light-dark(#6e7884,#b8c4d8)", fontSize: 12, textAlign: "center" }}>
           {error || "Loading India map…"}
         </p>
       </div>
@@ -1140,8 +1080,8 @@ function IndiaMap({
           className="hm-map-replay"
           onClick={() => setReplayKey((value) => value + 1)}
           title="Replay the India to Vidarbha map journey"
-        >
-          Replay journey ↻
+         aria-label="Replay journey">
+          ↻
         </button>
       </div>
 
@@ -1182,6 +1122,10 @@ function IndiaMap({
                   aria-label={`Select ${name} district`}
                   aria-pressed={isSelected}
                   onClick={() => onSelect(name)}
+                  onMouseEnter={() => setHovered(name)}
+                  onMouseLeave={() => setHovered("")}
+                  onFocus={() => setHovered(name)}
+                  onBlur={() => setHovered("")}
                   onKeyDown={(event: KeyboardEvent<SVGGElement>) => {
                     if (event.key === "Enter" || event.key === " ") {
                       event.preventDefault();
@@ -1192,7 +1136,7 @@ function IndiaMap({
                   <path
                     d={mapModel.path(feature) ?? ""}
                     className="ds"
-                    style={{ fill: isSelected ? "#d9a21b" : "#9098a3" }}
+                    style={{ fill: isSelected ? "#d9a21b" : "light-dark(#9098a3,#2c3b5e)" }}
                   >
                     <title>{`${name} · Vidarbha district · Select to explore indicators`}</title>
                   </path>
@@ -1200,6 +1144,21 @@ function IndiaMap({
               );
             })}
           </g>
+
+          {mapModel.districts
+
+
+            .filter((feature: any) => [selected, hovered].includes(feature.properties?.name))
+
+
+            .map((feature: any) => (
+
+
+              <path key={feature.properties.name} className="ds-selected" d={mapModel.path(feature) ?? ""} />
+
+
+            ))}
+
 
           <g className="vidarbha-focus-frame" opacity={stage === "india" ? 1 : 0}>
             <rect
@@ -1269,253 +1228,398 @@ function IndiaMap({
   );
 }
 
-function Kpi({
-  label,
-  value,
-  detail,
-  tone = "teal",
-}: {
-  label: string;
-  value: string;
-  detail?: string;
-  tone?: "teal" | "amber" | "ink";
-}) {
+
+function stateRows(json: any): JsonRecord[] {
+  const seen = new Map<string, JsonRecord>();
+  for (const r of recordsFrom(json)) {
+    if (r.StateName && normalize(r.StateName) !== "maharashtra") continue;
+    const key = canonicalDistrict(r.district ?? r.DistrictName);
+    if (key && !/total|maharashtra/.test(key) && !seen.has(key)) seen.set(key, r);
+  }
+  return [...seen.values()];
+}
+
+function findKey(rows: JsonRecord[], tests: RegExp[]) {
+  const keys = Object.keys(rows[0] ?? {});
+  for (const test of tests) {
+    const hit = keys.find((k) => test.test(k));
+    if (hit) return hit;
+  }
+  return "";
+}
+
+function districtRows(json: any, key: string): Row[] {
+  const rows = stateRows(json);
+  return DISTRICTS.map((name) => ({
+    name,
+    value: readMetric(findDistrictRecord(rows, name), key),
+  }))
+    .filter((r) => Number.isFinite(r.value))
+    .sort((a, b) => b.value - a.value);
+}
+
+const total = (values: number[]) =>
+  values.filter(Number.isFinite).reduce((a, b) => a + b, 0);
+
+type CardData = {
+  href: string; title: string; tone: string; big: string; note: string;
+  facts: [string, string][]; inside: string[]; children: ReactNode;
+};
+
+// Counts the first number inside a label such as "₹1.3 lakh cr" up to its value.
+function CountUp({ text, run }: { text: string; run: boolean }) {
+  const [t, setT] = useState(0);
+  useEffect(() => {
+    if (!run) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setT(1);
+    let frame = 0, start = 0;
+    const tick = (now: number) => {
+      start ||= now;
+      const p = Math.min(1, (now - start) / 1400);
+      setT(1 - (1 - p) ** 3);
+      if (p < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [run]);
+  return <>{t === 1 ? text : text.replace(/\d[\d,]*(\.\d+)?/, (m, d) => (Number(m.replace(/,/g, "")) * t).toLocaleString("en-IN", { minimumFractionDigits: d ? d.length - 1 : 0, maximumFractionDigits: d ? d.length - 1 : 0 }))}</>;
+}
+
+function InsightCard({ href, title, tone, big, note, facts, inside, children }: CardData) {
+  const ref = useRef<HTMLElement>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const watch = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setSeen(true); watch.disconnect(); }
+    }, { threshold: 0.3 });
+    watch.observe(ref.current!);
+    return () => watch.disconnect();
+  }, []);
+
   return (
-    <div className={`kpi kpi-${tone}`}>
-      <span>{label}</span>
-      <strong>{value}</strong>
-      {detail && <small>{detail}</small>}
+    <article ref={ref} className={`in-card ${tone}${seen ? " seen" : ""}`}>
+      <header><h3>{title}</h3>
+        <a className="in-go" href={`#/${href}`} aria-label={`Open ${title} dashboard`}>↗</a>
+      </header>
+      <div><strong className="in-big"><CountUp key={big} text={big} run={seen} /></strong><p>{note}</p></div>
+      {children}
+      <dl>{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <footer><span>Inside: {inside.join(", ")}</span></footer>
+    </article>
+  );
+}
+
+// Vidarbha (or the selected district) against the Maharashtra total.
+function shareOf(json: any, key: string, selected: string) {
+  const state = stateRows(json);
+  const rows = districtRows(json, key);
+  const all = total(state.map((r) => readMetric(r, key)));
+  const part = selected
+    ? (rows.find((r) => r.name === selected)?.value ?? NaN)
+    : total(rows.map((r) => r.value));
+  const who = selected || "Vidarbha";
+  // A share of Maharashtra needs rows beyond the 11 Vidarbha districts.
+  if (!rows.length || !Number.isFinite(part))
+    return { rows, value: "—", note: "Data not available." };
+  if (state.length <= DISTRICTS.length || !all)
+    return { rows, value: compact(part), note: `${who} total. Maharashtra total is not in this file.` };
+  return {
+    rows,
+    pct: (part / all) * 100,
+    value: `${numberFormat((part / all) * 100, 1)}%`,
+    note: `${who}'s share of Maharashtra: ${compact(part)} of ${compact(all)}.`,
+  };
+}
+
+const pick = (list: any[], nameKey: string, value: (r: any) => unknown): Row[] =>
+  DISTRICTS.map((name) => ({ name, value: Number(value(list.find((r) => normalizeDistrict(r[nameKey]) === normalizeDistrict(name)) ?? {})) }))
+    .filter((r) => Number.isFinite(r.value)).sort((a, b) => b.value - a.value);
+const sumOf = (rows: Row[]) => total(rows.map((r) => r.value));
+const pctOf = (a: number, b: number) => (b ? `${numberFormat((a / b) * 100, 1)}%` : "—");
+
+// A chart with a heading that says what it shows and one line with the main finding.
+function Block({ title, point, children }: { title: string; point: string; children: ReactNode }) {
+  return (
+    <div className="in-block">
+      <h4>{title}</h4>
+      {point && <p className="in-point">{point}</p>}
+      {children}
     </div>
   );
 }
 
-function TopicCard({
-  id,
-  title,
-  about,
-  selected,
-}: {
-  id: string;
-  title: string;
-  about: string;
-  selected: string;
-}) {
-  const config = TOPIC_METRICS[id];
-  const json = useJSON(`/data/via/${config.file}.json`);
-  const records = recordsFrom(json);
-  const matchingRows = DISTRICTS.map((district) =>
-    findDistrictRecord(records, district),
-  ).filter(Boolean);
-
-  const getDistrictValue = (district: string) =>
-    readMetric(findDistrictRecord(records, district), config.key, config.extra);
-
-  const values = selected
-    ? [getDistrictValue(selected)]
-    : DISTRICTS.map(getDistrictValue).filter(Number.isFinite);
-  const value =
-    config.aggregate === "average"
-      ? average(values)
-      : values.filter(Number.isFinite).reduce((total, current) => total + current, 0);
-  const display = Number.isFinite(value)
-    ? config.unit === "₹ cr"
-      ? `₹${numberFormat(value)} cr`
-      : config.unit === "%"
-        ? `${numberFormat(value, 1)}%`
-        : config.unit === "km"
-          ? `${numberFormat(value)} km`
-          : compact(value)
-    : "Data unavailable";
-  const coverage = selected
-    ? Number.isFinite(value)
-      ? "Selected district"
-      : "No district value"
-    : `${matchingRows.length} of 11 district records`;
-
-  return (
-    <a className="topic-card" href={`#/${id}`}>
-      <div className="topic-card-top">
-        <span className="topic-tag">
-          {TOPICS.find(([slug]) => slug === id)?.[3] ?? "DATA"}
-        </span>
-        <span className="topic-arrow">↗</span>
-      </div>
-      <h3>{title}</h3>
-      <p>{about}</p>
-      <div className="topic-card-bottom">
-        <b>{display}</b>
-        <small>
-          {config.label}
-          <br />
-          {config.period} · {coverage}
-        </small>
-      </div>
-    </a>
-  );
+function leader(rows: Row[], format: (n: number) => string, selected: string) {
+  if (selected) {
+    const i = rows.findIndex((r) => r.name === selected);
+    return i < 0 ? "" : `${selected} ranks #${i + 1} of ${rows.length} with ${format(rows[i].value)}.`;
+  }
+  const [a, b] = rows;
+  return a && b && b.value > 0 ? `${a.name} leads with ${format(a.value)}, ${(a.value / b.value).toFixed(1)}× of ${b.name} in second place.` : "";
 }
 
-function OverviewMetrics({ selected }: { selected: string }) {
-  const units = useJSON("/data/via/uam_msme_manufacturing_and_service_unit.json");
+const oneIn = (pct: number | undefined, thing: string) => (pct ? `About 1 in every ${Math.round(100 / pct)} ${thing} in Maharashtra.` : "");
 
-  const unitValue = sumDistrictMetric(
-    units,
-    "TotalManufacturingUnit",
-    "TotalServiceUnit",
-    selected,
-  );
 
-  return (
-    <>
-      <div className="overview-kpis">
-        <Kpi
-          label={selected ? `${selected} · UAM units` : "Manufacturing + service units"}
-          value={compact(unitValue)}
-          detail="UAM extract · 11 Feb 2022"
-        />
-      </div>
-      <div className="home-coverage" aria-label="Dashboard coverage">
-        <div>
-          <b>10</b>
-          <span>
-            topic dashboards
-            <br />
-            across the economy
-          </span>
-        </div>
-        <div>
-          <b>11</b>
-          <span>
-            Vidarbha districts
-            <br />
-            in the district explorer
-          </span>
-        </div>
-        <div>
-          <b>6</b>
-          <span>
-            independent datasets
-            <br />
-            for Vidarbha
-          </span>
-        </div>
-      </div>
-    </>
-  );
-}
+function Insights({ selected }: { selected: string }) {
+  const est = useJSON("/data/via/1789033680295_maharashtra.json");
+  const credit: any = useJSON("/data/via/district_wise_annual_credit_plan.json");
+  const manu: any = useJSON("/data/via/sixth_economic_census_2013_maharashtra_table_4_6.json");
+  const mine: any = useJSON("/data/via/sixth_economic_census_2013_maharashtra_table_4_5_mining_quarrying_verified.json");
+  const msme: any = useJSON("/data/via/uam_msme.json");
+  const factory: any = useJSON("/data/via/factory_statistics_2012_maharashtra_district_factories_workers.json");
+  const gddp: any = useJSON("/data/via/maharashtra_real_gddp_2022_23_to_2024_25.json");
+  const exp: any = useJSON("/data/via/district_exports_2025_2026_ytd.json");
+  const upi: any = useJSON("/data/via/upi_2026_jan_oct_master.json");
+  const estRows = stateRows(est);
 
-function FeaturedStories({ selected }: { selected: string }) {
-  const units = useJSON("/data/via/uam_msme_manufacturing_and_service_unit.json");
-  const credit = useJSON("/data/via/district_wise_annual_credit_plan.json");
+  const fList = factory?.districts ?? [];
+  const fWorkers = pick(fList, "district_name", (r) => r.no_of_workers);
+  const fUnits = pick(fList, "district_name", (r) => r.no_of_factories);
+  const perFactory = pick(fList, "district_name", (r) => r.no_of_workers / r.no_of_factories);
 
-  const unitRecords = recordsFrom(units);
-  const creditRecords = recordsFrom(credit);
+  const gList: any[] = gddp?.districts ?? [];
+  const years = Object.keys(gList[0]?.real_gddp_crore ?? {});
+  const gRows = pick(gList, "district_name", (r) => r.real_gddp_crore?.[years[years.length - 1]]);
+  const trend = years.map((y) => {
+    const rows = pick(gList, "district_name", (r) => r.real_gddp_crore?.[y]);
+    return { name: y, value: selected ? (rows.find((r) => r.name === selected)?.value ?? 0) : sumOf(rows) };
+  });
+  const gState = Number(gddp?.state_total?.real_gddp_crore?.[years[years.length - 1]]);
+  const mhOf = (key: string) => total(stateRows(est).map((r) => readMetric(r, key)).filter(Number.isFinite));
+  const gvaKey = findKey(estRows, [/gva.*per.*estab/i, /gva.*estab/i]);
+  const gva = districtRows(est, gvaKey);
+  const mhGva = mhOf(gvaKey) / (stateRows(est).map((r) => readMetric(r, gvaKey)).filter(Number.isFinite).length || 1);
 
-  const selectedUnits = selected ? findDistrictRecord(unitRecords, selected) : null;
-  const regionalManufacturing = sumDistrictMetric(units, "TotalManufacturingUnit");
-  const regionalServices = sumDistrictMetric(units, "TotalServiceUnit");
-  const manufacturing = selected
-    ? toNumber(selectedUnits?.TotalManufacturingUnit)
-    : regionalManufacturing;
-  const services = selected
-    ? toNumber(selectedUnits?.TotalServiceUnit)
-    : regionalServices;
-  const serviceShare =
-    Number.isFinite(manufacturing) &&
-    Number.isFinite(services) &&
-    manufacturing + services > 0
-      ? (services / (manufacturing + services)) * 100
-      : NaN;
+  const eList: any[] = exp?.records ?? [];
+  const e26 = pick(eList, "district_name", (r) => r.export_2026_ytd_usd_million);
+  const e25 = pick(eList, "district_name", (r) => r.export_2025_usd_million);
 
-  const totalCredit = sumDistrictMetric(credit, "total_plan");
-  const featuredCreditDistrict = selected || "Nagpur";
-  const featuredCredit = toNumber(
-    findDistrictRecord(creditRecords, featuredCreditDistrict)?.total_plan,
-  );
-  const creditShare =
-    Number.isFinite(featuredCredit) && totalCredit > 0
-      ? (featuredCredit / totalCredit) * 100
-      : NaN;
+  const months = Object.entries<any>(upi?.monthly_data ?? {});
+  const isMh = (r: any) => normalize(r.state_or_union_territory) === "maharashtra";
+  const upiLatest: Row[] = [];
+  let mhValue = 0, indiaValue = 0, upiMonth = "";
+  for (const [month, data] of months) {
+    const mh = (data.records as any[]).filter((r) => isMh(r) && r.district);
+    if (!mh.length) continue;
+    const rows = DISTRICTS.map((name) => ({ name, value: total(mh.filter((r) => normalizeDistrict(r.district) === normalizeDistrict(name)).map((r) => Number(r.value_inr_crore))) })).sort((a, b) => b.value - a.value);
+    upiLatest.splice(0, upiLatest.length, ...rows);
+    upiMonth = month;
+    mhValue = total(mh.map((r) => Number(r.value_inr_crore)));
+    indiaValue = total((data.records as any[]).map((r) => Number(r.value_inr_crore)));
+  }
 
-  const unitValue = Number.isFinite(serviceShare)
-    ? `${numberFormat(serviceShare, 1)}%`
-    : "—";
-  const creditValue = Number.isFinite(creditShare)
-    ? `${numberFormat(creditShare, 1)}%`
-    : "—";
+  const who = selected || "Vidarbha";
+  const val = (rows: Row[]) => (selected ? (rows.find((r) => r.name === selected)?.value ?? 0) : sumOf(rows));
+  const rank = (rows: Row[]) => (selected ? `#${rows.findIndex((r) => r.name === selected) + 1} of ${rows.length}` : (rows[0]?.name ?? "—"));
+  const lead = selected ? "Rank in Vidarbha" : "Top district";
+  const cr = (n: number) => `₹${compact(n)} cr`;
+  // Source values are USD million. One rate for both years: 92.85 rupees per dollar (close of 23 December 2026).
+  const inr = (n: number) => cr((n * USD_INR) / 10);
+  const fullCr = (n: number) => `₹${numberFormat(Math.round((n * USD_INR) / 10))} crore`;
+  const mhExports = Number(exp?.summary?.export_2026_ytd_total_usd_million);
+  const exportShare = mhExports ? (val(e26) / mhExports) * 100 : 0;
+  const short = (n: number) => compact(n);
+  const plan = districtRows(credit, "total_plan");
+  const planShare = shareOf(credit, "total_plan", selected);
+  const manuRows = pick(manu?.districts ?? [], "district_name", (r) => r.combined?.total);
+  const manuHired = pick(manu?.districts ?? [], "district_name", (r) => r.combined?.with_at_least_one_hired_worker);
+  const mineRows = pick(mine?.districts ?? [], "district_name", (r) => r.combined?.total);
+  const manuMh = Number(manu?.state_total?.combined?.total);
+  const mineMh = Number(mine?.state_total?.combined?.total);
+  const msmeList: any[] = (msme?.data ?? []).filter((r: any) => normalize(r.StateName) === "maharashtra");
+  const msmeRows = pick(msmeList, "DistrictName", (r) => r.TotalNoOfApplication);
+  const msmeMh = total(msmeList.map((r) => Number(r.TotalNoOfApplication)));
+  const sizes = ["Micro", "Small", "Medium"].map((name) => ({ name, value: val(pick(msmeList, "DistrictName", (r) => r[`TotalNoOf_${name}`])) }));
 
   return (
     <section>
       <div className="hm-section-head">
-        <div>
-          <span className="eyebrow">READ THE REGION THROUGH ITS NUMBERS</span>
-          <h2>Two signals in the data</h2>
-        </div>
-        <p>
-          {selected
-            ? `A district view for ${selected}. Choose “All Vidarbha” to return to regional comparisons.`
-            : "Cross-dataset findings with their source periods and calculation basis stated clearly."}
-        </p>
+        <h2>{who} in Maharashtra</h2>
+        <p>Tap the arrow on a card to open its dashboard.</p>
       </div>
-      <div className="story-teasers">
-        <a href="#/uam-msme-units" className="story-teaser">
-          <span className="teaser-number">01</span>
-          <span className="eyebrow">UAM · MANUFACTURING & SERVICES</span>
-          <strong className="teaser-stat">{unitValue}</strong>
-          <h3>Share of service units</h3>
-          <p>
-            {selected
-              ? `${numberFormat(services)} service units out of ${numberFormat(manufacturing + services)} combined manufacturing and service units recorded for ${selected}.`
-              : `${numberFormat(regionalServices)} service units out of ${numberFormat(regionalManufacturing + regionalServices)} combined recorded units across Vidarbha. February 2022 extract; unit counts are not output or employment.`}
-          </p>
-          <span>Explore the unit mix →</span>
-        </a>
-        <a href="#/credit-plan" className="story-teaser">
-          <span className="teaser-number">02</span>
-          <span className="eyebrow">FINANCE · DISTRICT CREDIT PLAN</span>
-          <strong className="teaser-stat">{creditValue}</strong>
-          <h3>
-            {selected
-              ? `${selected}’s share of planned credit`
-              : "Nagpur’s share of planned credit"}
-          </h3>
-          <p>
-            {Number.isFinite(featuredCredit) && Number.isFinite(totalCredit)
-              ? `${featuredCreditDistrict} accounts for ₹${numberFormat(featuredCredit)} crore of the ₹${numberFormat(totalCredit)} crore Vidarbha total in the 2025–26 district credit plan.`
-              : "The supplied 2025–26 district credit-plan values are not available."}
-          </p>
-          <span>Explore planned credit →</span>
-        </a>
+      <div className="in-grid">
+        <InsightCard href="real-gddp" title="Real GDDP" tone="s7" big={cr(val(gRows))} note={`${who}, ${years[years.length - 1] ?? ""}, constant prices`}
+          facts={[[lead, rank(gRows)], ["Growth over period", trend[0]?.value ? pctOf(trend[trend.length - 1].value - trend[0].value, trend[0].value) : "—"], ["Of Maharashtra", pctOf(val(gRows), gState)]]} inside={["divisions", "Vidarbha vs rest", "yearly trend"]}>
+          <Block title="Vidarbha vs Maharashtra" point={`${who} produces ${pctOf(val(gRows), gState)} of Maharashtra's real GDDP.`}>
+            <Bars rows={[{ name: "Maharashtra", value: gState }, { name: who, value: val(gRows) }]} format={cr} />
+          </Block>
+          <Block title="District share of Vidarbha's GDDP" point={leader(gRows, cr, selected)}>
+            <Donut rows={gRows} format={cr} />
+          </Block>
+        </InsightCard>
+        <InsightCard href="upi-statistics" title="UPI payments" tone="s5 teal" big={cr(val(upiLatest))} note={upiMonth ? `${who}, value in ${upiMonth} 2026` : "Loading UPI data…"}
+          facts={[[lead, rank(upiLatest)], ["Vidarbha in Maharashtra", pctOf(sumOf(upiLatest), mhValue)], ["Maharashtra in India", pctOf(mhValue, indiaValue)]]} inside={["India to district drill-down", "monthly trend"]}>
+          <Block title="Maharashtra in India, Vidarbha in Maharashtra" point={upiLatest[0] ? `Highest contributor in Vidarbha: ${upiLatest[0].name}, ${cr(upiLatest[0].value)} (${pctOf(upiLatest[0].value, sumOf(upiLatest))}).` : ""}>
+            <div className="in-two">
+              <div>{indiaValue > 0 && <Gauge pct={(mhValue / indiaValue) * 100} />}<small>Maharashtra share of India</small></div>
+              <div>{mhValue > 0 && <Gauge pct={(sumOf(upiLatest) / mhValue) * 100} />}<small>Vidarbha share of Maharashtra</small></div>
+            </div>
+            <Bars rows={upiLatest} format={cr} selected={selected} />
+          </Block>
+        </InsightCard>
+        <InsightCard href="district-exports" title="Exports" tone="s5 amber" big={inr(val(e26))} note={`${who}, 2026 year to date`}
+         
+          facts={[[lead, rank(e26)], ["Full year 2025", inr(val(e25))], ["Of Maharashtra, 2026", pctOf(val(e26), Number(exp?.summary?.export_2026_ytd_total_usd_million))]]} inside={["district export values", "2025 vs 2026 YTD"]}>
+          {exportShare > 0 && (
+            <div className="in-story">
+              <div>
+                <h4>About ₹{numberFormat(exportShare, exportShare < 0.1 ? 2 : 1)} of every ₹100</h4>
+                <p>{selected ? `${selected} district` : "Vidarbha’s 11 districts"} exported goods worth {fullCr(val(e26))} in 2026 so far, out of the state’s {fullCr(mhExports)}.</p>
+                <small>Converted from USD at ₹{USD_INR} per dollar (23 Dec 2026).</small>
+              </div>
+              <div className="in-dots" role="img" aria-label={`${numberFormat(exportShare, exportShare < 0.1 ? 2 : 1)}% of state exports`}>
+                {Array.from({ length: 100 }, (_, i) => (
+                  <i key={i} style={{ background: `linear-gradient(90deg,#e5c18a ${Math.max(0, Math.min(1, exportShare - i)) * 100}%,light-dark(#3b3d42,#98a6bf) 0)` }} />
+                ))}
+              </div>
+            </div>
+          )}
+          <Block title={"Top 5 exporting districts, 2026 year to date"} point={leader(e26, inr, selected)}>
+            <Bars rows={e26} format={inr} selected={selected} />
+          </Block>
+        </InsightCard>
+        <InsightCard href="establishment-indicators?m=gva_per_establishment" title="GVA per establishment" tone="s7" big={selected ? short(val(gva)) : `${gva[0]?.name ?? "—"} leads`} note={selected || `${short(gva[0]?.value ?? 0)} per establishment, the highest in Vidarbha`}
+          facts={[[lead, rank(gva)], ["Highest", short(gva[0]?.value ?? 0)], ["Lowest", gva[gva.length - 1]?.name ?? "—"]]} inside={["district contributions", "GVA indicators"]}>
+          <Block title="GVA per establishment (₹), all 11 districts" point={`${leader(gva, short, selected)} Maharashtra district average: ${short(mhGva)}.`}>
+            <Columns rows={gva} format={short} selected={selected} lollipop />
+          </Block>
+        </InsightCard>
+        <InsightCard href="factory-statistics" title="Factories" tone="s12 teal" big={numberFormat(val(fUnits))} note={`Working factories in ${who}, 2012`}
+         
+          facts={[["Factory workers", compact(val(fWorkers))], ["Most workers", fWorkers[0]?.name ?? "—"], ["Most workers per factory", perFactory[0]?.name ?? "—"]]} inside={["factories by district", "workers by district"]}>
+          <div className="in-two">
+            <Block title="Workers per factory" point={perFactory[1] ? `${perFactory[0].name} leads with ${numberFormat(perFactory[0].value, 1)}; ${perFactory[1].name} is next at ${numberFormat(perFactory[1].value, 1)}.` : ""}>
+              <Columns rows={perFactory} format={(n) => numberFormat(n)} selected={selected} />
+            </Block>
+            <Block title="Total factory workers" point={fWorkers[0] ? `${fWorkers[0].name} employs the most: ${short(fWorkers[0].value)}.` : ""}>
+              <Columns rows={fWorkers} format={short} selected={selected} />
+            </Block>
+          </div>
+        </InsightCard>
+        <InsightCard href="credit-plan" title="Govt Credit Plan" tone="s7" big={cr(val(plan))} note={`${planShare.note} Plan year 2025–26.`}
+          facts={[[lead, rank(plan)], ["Share of Maharashtra", planShare.value]]} inside={["sector mix", "crop lending", "priority vs NPS"]}>
+          <Block title="Where the credit plan goes, by district" point={leader(plan, cr, selected)}>
+            <Donut rows={plan} format={cr} pie />
+          </Block>
+        </InsightCard>
+        <InsightCard href="manufacturing-employment" title="Manufacturing employment" tone="s5" big={compact(val(manuRows))} note={`${who} manufacturing workers, Economic Census 2013`}
+          facts={[[lead, rank(manuRows)], ["With hired workers", pctOf(val(manuHired), val(manuRows))]]} inside={["rural and urban split", "hired workers"]}>
+          <Block title="Top 5 districts by manufacturing workers" point={`${who} has ${pctOf(val(manuRows), manuMh)} of Maharashtra's manufacturing workers.`}>
+            <Bars rows={manuRows} format={short} selected={selected} />
+          </Block>
+        </InsightCard>
+        <InsightCard href="mining-quarrying" title="Mining and quarrying" tone="s5" big={compact(val(mineRows))} note={`${who} mining workers, Economic Census 2013`}
+          facts={[[lead, rank(mineRows)], ["Workers in Maharashtra", compact(mineMh || 0)]]} inside={["rural and urban split", "hired workers"]}>
+          <Block title={`${who} share of Maharashtra mining workers`} point={leader(mineRows, short, selected)}>
+            {mineMh > 0 && <Gauge pct={(val(mineRows) / mineMh) * 100} />}
+            <Bars rows={mineRows} format={short} selected={selected} />
+          </Block>
+        </InsightCard>
+        <InsightCard href="uam-msme" title="MSME registrations" tone="s7" big={compact(val(msmeRows))} note={`${who}: ${pctOf(val(msmeRows), msmeMh)} of Maharashtra's Udyog Aadhaar applications`}
+          facts={[[lead, rank(msmeRows)], ["Micro share", pctOf(sizes[0].value, val(msmeRows))]]} inside={["enterprise size", "district comparison"]}>
+          <div className="in-two">
+            <Block title="Registrations by district" point={leader(msmeRows, short, selected)}>
+              <Columns rows={msmeRows} format={short} selected={selected} />
+            </Block>
+            <Block title="Registrations by enterprise size" point={`Micro units are ${pctOf(sizes[0].value, val(msmeRows))} of the total.`}>
+              <Donut rows={sizes} format={short} />
+            </Block>
+          </div>
+        </InsightCard>
       </div>
-      <p className="home-period-note">
-        Interpretation note: UAM figures are a February 2022 snapshot; credit values are
-        planned amounts for 2025–26. These are different measures and periods, not one
-        common time series.
-      </p>
     </section>
   );
 }
 
 const HERO_CSS = `
-#root .hm h1 { font: 800 clamp(39px, min(6.6vw, 12.5vh), 109.5px)/0.92 "Bricolage Grotesque", Arial, sans-serif; letter-spacing: -0.02em; margin: 0; color: #16181c; }
-.hm h1 .ln { display: block; white-space: nowrap; }
-.hm-by { font-size: 18px; font-weight: 500; color: #4c535c; margin: 12px 0 18px; }
-.flip { position: relative; display: inline-block; isolation: isolate; }
-.flip::before { content: ""; position: absolute; left: -.07em; right: -.07em; top: .2em; height: .62em; background: rgba(35,70,199,.14); z-index: -1; }
-.flip > span { display: inline-block; clip-path: inset(-.04em -.1em -.05em); }
-.flip > span > span { display: inline-block; }
-.flip-out { position: absolute; left: 0; top: 0; }
-.flip-in > span, .flip-out > span { animation: flip-in 640ms cubic-bezier(.65,0,.15,1) both; }
-.flip-out > span { animation-name: flip-out; }
-@keyframes flip-in { from { transform: translateY(1.2em); } }
-@keyframes flip-out { to { transform: translateY(-1.2em); } }
-@media (max-width: 899px) { #root .hm h1 { font-size: clamp(33px, 11.6vw, 75px); line-height: .9; } }
+.in-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.in-card{--a:light-dark(#2346c7,#6180ef);grid-column:span 6;display:flex;flex-direction:column;gap:14px;padding:22px;min-width:0;border-radius:24px;border:1px solid light-dark(#fff,#2a3449);background:linear-gradient(160deg,light-dark(#fff,#171d29),light-dark(#f3f6f1,#202839));color:light-dark(#16181c,#eef2f8)}
+.in-card.s7{grid-column:span 7}.in-card.s5{grid-column:span 5}.in-card.s12{grid-column:1/-1}
+.in-card.teal{--a:light-dark(#0f8b7c,#61efde)}.in-card.amber{--a:light-dark(#b7791f,#efb561)}.in-card.dark{--a:#8db3ff;background:light-dark(#14233d,#1b2a4d);border-color:light-dark(#14233d,#4a5874);color:#f4f7fb}
+.in-card header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.in-card h3{margin:0;font-size:17px}
+.in-big{display:block;font:800 38px/1.05 "Bricolage Grotesque",sans-serif;color:var(--a)}
+.in-card p{margin:4px 0 0;font-size:13px;opacity:.75}
+.in-card dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:auto 0 0}
+.in-card dl div{padding:9px 12px;border-radius:14px;background:#8a949e1f}
+.in-card dt{font-size:11px;opacity:.7}.in-card dd{margin:0;font-weight:700;font-size:15px}
+.in-card footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px}
+.in-go{margin-left:auto;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:var(--a);color:#fff;text-decoration:none;font-size:20px;transition:transform .2s}
+.in-go:hover{transform:rotate(45deg)}.dark .in-go{color:light-dark(#14233d,#6195ef)}
+.sweep{stroke-dasharray:100 100;animation:sweep 1.6s ease-in-out both paused}
+.ch-gauge .fill,.ch-area polyline{animation:draw 1.6s ease-in-out both paused}
+.ch-bars b{transform-origin:left;animation:growx 1.1s ease-out both paused}
+.ch-cols i{transform-origin:bottom;animation:growy 1.1s ease-out both paused}
+.ch-area polygon,.ch-area circle{animation:fade .8s 1s both paused}
+.seen .sweep,.seen .fill,.seen polyline,.seen polygon,.seen circle,.seen .ch-bars b,.seen .ch-cols i{animation-play-state:running}
+@keyframes sweep{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes draw{from{stroke-dasharray:0 100}}
+@keyframes growx{from{transform:scaleX(0)}}@keyframes growy{from{transform:scaleY(0)}}@keyframes fade{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.in-card *{animation:none!important}}
+.ch-donut{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.ch-donut svg{width:150px;height:150px}
+.ch-donut ul{list-style:none;margin:0;padding:0;flex:1;min-width:150px;font-size:12px}.ch-donut li{display:flex;align-items:center;gap:7px}.ch-donut li b{margin-left:auto}
+.ch-donut i{width:9px;height:9px;border-radius:3px}
+.ch-gauge{width:100%;max-width:230px;align-self:center}
+.ch-area{width:100%;max-height:220px}
+.ch-cols{display:flex;gap:5px;height:170px}.ch-cols>div{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0;gap:3px;font-size:10px}
+.ch-cols em{font-style:normal;white-space:nowrap;font-size:9px}.ch-cols span{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.ch-cols i{width:70%;background:var(--a);border-radius:6px 6px 0 0}.ch-cols.lolly i{width:3px;position:relative}
+.ch-cols.lolly i::after{content:"";position:absolute;top:-4px;left:-4px;width:11px;height:11px;border-radius:50%;background:var(--a)}
+.ch-cols .on{font-weight:800}.ch-cols .on i{background:#e5484d}
+.ch-bars{display:grid;gap:7px;font-size:12px}.ch-bars>div{display:grid;grid-template-columns:80px 1fr auto;align-items:center;gap:8px}
+.ch-bars i{height:8px;border-radius:9px;background:#8a949e26}.ch-bars b{display:block;height:100%;border-radius:9px;background:var(--a)}.ch-bars .on{font-weight:800}
+/* charts grow to fill the card, so cards of unequal content leave no empty band */
+.in-card .ch-donut{flex:1;align-content:center;gap:28px}
+.in-card .ch-donut svg{width:clamp(170px,38%,240px);height:auto;aspect-ratio:1}
+.in-card .ch-donut ul{font-size:14px;line-height:2.3}
+.in-card .ch-cols{flex:1;height:auto;min-height:190px}
+.in-card .ch-bars{flex:1;align-content:space-evenly}
+.in-card .ch-area{flex:1;min-height:180px}
+.in-block{flex:1;display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid #8a949e33}
+.in-block h4{margin:0;font-size:14px;font-weight:700}
+.in-card p.in-point{margin:0;padding:8px 12px;border-left:3px solid var(--a);border-radius:0 10px 10px 0;background:#8a949e17;font-size:13px;font-weight:600;opacity:1}
+/* compact cards */
+.in-grid{gap:12px}
+.in-card{gap:8px;padding:16px;border-radius:18px}
+.in-card h3{font-size:15px}.in-big{font-size:28px}
+.in-card p{font-size:12px;margin-top:2px}
+.in-go{width:30px;height:30px;font-size:16px}
+.in-block{gap:6px;padding-top:8px}.in-block h4{font-size:12.5px}
+.in-card p.in-point{font-size:12px;padding:5px 10px}
+.in-card dl{gap:6px}.in-card dl div{padding:5px 10px;border-radius:10px}.in-card dd{font-size:13px}
+.in-card footer{font-size:11px}
+.in-card .ch-donut{gap:18px}.in-card .ch-donut svg{width:130px}
+.in-card .ch-donut ul{font-size:12px;line-height:1.7}
+.ch-gauge{max-width:150px}
+.in-card .ch-bars{gap:3px;font-size:11px}
+.in-card .ch-cols{min-height:110px}
+.in-card .ch-area{min-height:0;max-height:140px}
+.in-two{display:flex;flex-wrap:wrap;gap:16px;text-align:center}.in-two>div{flex:1;min-width:240px;text-align:left}
+.in-two small{display:block;text-align:center}
+.in-story{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px;border-radius:14px;background:light-dark(#17181b,#1b2a4d);color:#fff}
+.in-story>div:first-child{flex:1;min-width:180px}.in-story h4{margin:0 0 6px;font:800 19px/1.2 "Bricolage Grotesque",sans-serif}
+.in-story small{display:block;margin-top:6px;font-size:10px;opacity:.65}
+.in-dots{display:grid;grid-template-columns:repeat(10,9px);gap:4px}.in-dots i{width:9px;height:9px;border-radius:50%}
+@media(max-width:900px){.in-card,.in-card.s7,.in-card.s5{grid-column:1/-1}.ch-cols em{display:none}}
+#root .hm h1 { font:800 clamp(39px,min(6.6vw,12.5vh),109.5px)/.92 "Bricolage Grotesque",Arial,sans-serif; letter-spacing:-.02em; margin:0; color:light-dark(#16181c,#eef2f8); }
+.hm h1 .ln { display:block; white-space:nowrap; }
+.hm-by { font-size:18px; font-weight:500; color:light-dark(#4c535c,#b8c4d8); margin:12px 0 18px; }
+.flip { position:relative; display:inline-block; isolation:isolate; }
+.flip::before { content:""; position:absolute; left:-.07em; right:-.07em; top:.2em; height:.62em; background:rgba(35,70,199,.14); z-index:-1; }
+.flip > span { display:inline-block; clip-path:inset(-.04em -.1em -.05em); }
+.flip > span > span { display:inline-block; }
+.flip-out { position:absolute; left:0; top:0; }
+.flip-in > span,.flip-out > span { animation:flip-in 640ms cubic-bezier(.65,0,.15,1) both; }
+.flip-out > span { animation-name:flip-out; }
+@keyframes flip-in { from { transform:translateY(1.2em); } }
+@keyframes flip-out { to { transform:translateY(-1.2em); } }
+@media (max-width:899px) { #root .hm h1 { font-size:clamp(33px,11.6vw,75px); line-height:.9; } }
 `;
 
 export default function Home() {
   const [selected, setSelected] = useState("");
   const chooseDistrict = (name: string) =>
     setSelected((current) => (current === name ? "" : name));
-  const groups = ["ECONOMY"];
 
   return (
     <main className="hm">
@@ -1575,175 +1679,11 @@ export default function Home() {
         </div>
       </section>
 
-      <OverviewMetrics selected={selected} />
-
-      <FeaturedStories selected={selected} />
-
-      <section>
-        <div className="hm-section-head">
-          <div>
-            <span className="eyebrow">VIDARBHA · REGIONAL DATA</span>
-            <h2>Vidarbha district intelligence</h2>
-          </div>
-          <p>
-            Six independent datasets extend the platform across all 11 Vidarbha districts.
-            Each dataset opens on its own dashboard page.
-          </p>
-        </div>
-        <div className="topic-grid">
-          <a className="topic-card" href="#/real-gddp">
-            <div className="topic-card-top">
-              <span className="topic-tag">VIDARBHA · OUTPUT</span>
-              <span className="topic-arrow">↗</span>
-            </div>
-            <h3>Real GDDP</h3>
-            <p>
-              District-level real gross domestic product at constant 2011–12 prices, with
-              a three-year comparison.
-            </p>
-            <div className="topic-card-bottom">
-              <b>11 districts</b>
-              <small>
-                2022–23 to 2024–25
-                <br />₹ crore · constant prices
-              </small>
-            </div>
-          </a>
-          <a className="topic-card" href="#/district-exports">
-            <div className="topic-card-top">
-              <span className="topic-tag">VIDARBHA · TRADE</span>
-              <span className="topic-arrow">↗</span>
-            </div>
-            <h3>District Exports</h3>
-            <p>
-              Compare district export values, reported 2026 year-to-date values and export
-              share.
-            </p>
-            <div className="topic-card-bottom">
-              <b>11 districts</b>
-              <small>
-                2025 vs 2026 YTD
-                <br />
-                USD million
-              </small>
-            </div>
-          </a>
-          <a className="topic-card" href="#/factory-statistics">
-            <div className="topic-card-top">
-              <span className="topic-tag">VIDARBHA · INDUSTRY</span>
-              <span className="topic-arrow">↗</span>
-            </div>
-            <h3>Factory Statistics</h3>
-            <p>
-              Working factories and workers by district from Maharashtra Factory
-              Statistics.
-            </p>
-            <div className="topic-card-bottom">
-              <b>11 districts</b>
-              <small>
-                2012 reference year
-                <br />
-                Factories · workers
-              </small>
-            </div>
-          </a>
-          <a className="topic-card" href="#/mining-quarrying">
-            <div className="topic-card-top">
-              <span className="topic-tag">CENSUS · EXTRACTIVE</span>
-              <span className="topic-arrow">↗</span>
-            </div>
-            <h3>Mining & Quarrying</h3>
-            <p>
-              Employment by rural, urban and combined sector, including hired-worker
-              structure.
-            </p>
-            <div className="topic-card-bottom">
-              <b>11 districts</b>
-              <small>
-                Sixth Economic Census · 2013
-                <br />
-                Table 4.5
-              </small>
-            </div>
-          </a>
-          <a className="topic-card" href="#/manufacturing-employment">
-            <div className="topic-card-top">
-              <span className="topic-tag">CENSUS · MANUFACTURING</span>
-              <span className="topic-arrow">↗</span>
-            </div>
-            <h3>Manufacturing Employment</h3>
-            <p>
-              District employment in manufacturing establishments across rural and urban
-              areas.
-            </p>
-            <div className="topic-card-bottom">
-              <b>11 districts</b>
-              <small>
-                Sixth Economic Census · 2013
-                <br />
-                Table 4.6
-              </small>
-            </div>
-          </a>
-          <a className="topic-card" href="#/upi-statistics">
-            <div className="topic-card-top">
-              <span className="topic-tag">DIGITAL PAYMENTS</span>
-              <span className="topic-arrow">↗</span>
-            </div>
-            <h3>UPI Statistics</h3>
-            <p>
-              Monthly transaction volume and value, with source geography clearly
-              separated.
-            </p>
-            <div className="topic-card-bottom">
-              <b>10 months</b>
-              <small>
-                January–October 2026
-                <br />
-                District coverage varies by month
-              </small>
-            </div>
-          </a>
-        </div>
-      </section>
-
-      {groups.map((group) => (
-        <section key={group}>
-          <div className="hm-section-head">
-            <div>
-              <span className="eyebrow">{group}</span>
-              <h2>How the region works</h2>
-            </div>
-            <p>
-              Establishments, enterprise applications, manufacturing and services, and
-              planned finance.
-            </p>
-          </div>
-          <div className="topic-grid">
-            {TOPICS.filter(([, , , category]) => category === group).map(
-              ([id, title, about]) => (
-                <TopicCard
-                  key={id}
-                  id={id}
-                  title={title}
-                  about={about}
-                  selected={selected}
-                />
-              ),
-            )}
-          </div>
-        </section>
-      ))}
+      <Insights selected={selected} />
 
       <p className="home-source-note">
-        Every dashboard in this VIA project is scoped to the 11 Vidarbha districts. Each
-        dataset has its own independent page and its own measures, filters, rankings and
-        source notes. The UPI source has state-level records for January–February, so
-        those months do not show Vidarbha district figures; March–October are filtered to
-        the 11 Vidarbha districts. Source periods differ: some indicators are 2025 records
-        or plans, while UAM data is a historical snapshot. Figures from different periods
-        are not comparable as a growth series. Open each topic page for its source,
-        coverage, definitions and methodology.
+        Scope: the 11 Vidarbha districts. Source periods differ by dataset, so figures
+        are not one time series. See each dashboard for sources and definitions.
       </p>
     </main>
   );

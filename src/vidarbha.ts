@@ -1,3 +1,6 @@
+// Source export values are USD million. One rate for both years: close of 23 December 2026.
+export const USD_INR = 92.85;
+
 export const VIDARBHA_DISTRICTS = [
   "Akola",
   "Amravati",

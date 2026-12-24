@@ -7,7 +7,6 @@ Each dashboard is implemented in one source file under `src/pages/`:
 - `establishment-indicators.tsx`
 - `credit-plan.tsx`
 - `uam-msme.tsx`
-- `uam-msme-units.tsx`
 
 Each page contains its own page layout, page-specific state and filters, shared chart primitives it uses, district map/profile presentation, hover/focus tooltip logic, storytelling text, and the complete page CSS. Dashboard pages do **not** import `Shell.tsx`, `Visuals.tsx`, `Map.tsx`, `core.ts`, or a shared stylesheet. Those shared implementation files have been removed from `src/`.
 

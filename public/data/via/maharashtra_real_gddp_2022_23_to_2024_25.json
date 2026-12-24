@@ -1,11 +1,12 @@
 {
   "metadata": {
-    "dataset_title": "District-wise Real Gross District Domestic Product (GDDP) at Constant Prices",
+    "dataset_title": "Real Gross District Domestic Product (GDDP) at Constant Prices",
     "state": "Maharashtra",
-    "measure": "Real Gross District Domestic Product (GDDP)",
+    "measure": "Real GDDP",
     "unit": "₹ crore",
     "price_basis": "Constant prices, base year 2011-12",
     "years": [
+      "2021-22",
       "2022-23",
       "2023-24",
       "2024-25"
@@ -13,16 +14,17 @@
     "source_document": "Economic Survey of Maharashtra 2025-26",
     "annexure": "3.9",
     "printed_page": 44,
-    "source_note": "Transcribed from the user-provided screenshot of Annexure 3.9.",
-    "district_count": 11,
-    "included_columns_only": "Real GDDP (₹ Crore): 2022-23, 2023-24, and 2024-25. Division subtotal rows and nominal GDDP/per-capita columns are excluded.",
-    "transcription_note": "District values transcribed from the supplied screenshot. Original comma grouping has been removed and values are stored as integers.",
-    "region": "Vidarbha"
+    "source": "Directorate of Economics and Statistics, Government of Maharashtra",
+    "district_count": 34,
+    "division_count": 6,
+    "transcription_note": "Values transcribed from the Real GDDP columns (7)-(10) in the user-provided PDF. Nominal GDDP and Per Capita Nominal NDDP columns are excluded.",
+    "state_total_note": "The source page does not print a separate Maharashtra state-total row. state_total below is therefore explicitly marked as a calculated sum of the six printed division subtotals, not an official printed state total."
   },
   "columns": {
     "district_name": "District",
     "division": "Division",
     "real_gddp_crore": {
+      "2021-22": "Real GDDP (₹ Crore)",
       "2022-23": "Real GDDP (₹ Crore)",
       "2023-24": "Real GDDP (₹ Crore)",
       "2024-25": "Real GDDP (₹ Crore)"
@@ -30,10 +32,264 @@
   },
   "districts": [
     {
+      "sr_no": 1,
+      "district_name": "Mumbai",
+      "division": "Konkan Division",
+      "real_gddp_crore": {
+        "2021-22": 404328,
+        "2022-23": 453693,
+        "2023-24": 497328,
+        "2024-25": 532701
+      }
+    },
+    {
+      "sr_no": 2,
+      "district_name": "Thane",
+      "division": "Konkan Division",
+      "real_gddp_crore": {
+        "2021-22": 297618,
+        "2022-23": 333418,
+        "2023-24": 365298,
+        "2024-25": 391522
+      }
+    },
+    {
+      "sr_no": 3,
+      "district_name": "Raigad",
+      "division": "Konkan Division",
+      "real_gddp_crore": {
+        "2021-22": 54170,
+        "2022-23": 60443,
+        "2023-24": 65734,
+        "2024-25": 70201
+      }
+    },
+    {
+      "sr_no": 4,
+      "district_name": "Ratnagiri",
+      "division": "Konkan Division",
+      "real_gddp_crore": {
+        "2021-22": 24494,
+        "2022-23": 26512,
+        "2023-24": 28872,
+        "2024-25": 31175
+      }
+    },
+    {
+      "sr_no": 5,
+      "district_name": "Sindhudurg",
+      "division": "Konkan Division",
+      "real_gddp_crore": {
+        "2021-22": 14004,
+        "2022-23": 15304,
+        "2023-24": 16558,
+        "2024-25": 17494
+      }
+    },
+    {
+      "sr_no": 6,
+      "district_name": "Nashik",
+      "division": "Nashik Division",
+      "real_gddp_crore": {
+        "2021-22": 102798,
+        "2022-23": 114238,
+        "2023-24": 121652,
+        "2024-25": 133978
+      }
+    },
+    {
+      "sr_no": 7,
+      "district_name": "Dhule",
+      "division": "Nashik Division",
+      "real_gddp_crore": {
+        "2021-22": 24999,
+        "2022-23": 27706,
+        "2023-24": 29462,
+        "2024-25": 32159
+      }
+    },
+    {
+      "sr_no": 8,
+      "district_name": "Nandurbar",
+      "division": "Nashik Division",
+      "real_gddp_crore": {
+        "2021-22": 13734,
+        "2022-23": 15216,
+        "2023-24": 16030,
+        "2024-25": 17230
+      }
+    },
+    {
+      "sr_no": 9,
+      "district_name": "Jalgaon",
+      "division": "Nashik Division",
+      "real_gddp_crore": {
+        "2021-22": 49767,
+        "2022-23": 57234,
+        "2023-24": 59854,
+        "2024-25": 65271
+      }
+    },
+    {
+      "sr_no": 10,
+      "district_name": "Ahilyanagar",
+      "division": "Nashik Division",
+      "real_gddp_crore": {
+        "2021-22": 68134,
+        "2022-23": 73302,
+        "2023-24": 78510,
+        "2024-25": 83008
+      }
+    },
+    {
+      "sr_no": 11,
+      "district_name": "Pune",
+      "division": "Pune Division",
+      "real_gddp_crore": {
+        "2021-22": 238107,
+        "2022-23": 263954,
+        "2023-24": 289613,
+        "2024-25": 309556
+      }
+    },
+    {
+      "sr_no": 12,
+      "district_name": "Satara",
+      "division": "Pune Division",
+      "real_gddp_crore": {
+        "2021-22": 45920,
+        "2022-23": 50448,
+        "2023-24": 54501,
+        "2024-25": 57760
+      }
+    },
+    {
+      "sr_no": 13,
+      "district_name": "Sangli",
+      "division": "Pune Division",
+      "real_gddp_crore": {
+        "2021-22": 45262,
+        "2022-23": 50067,
+        "2023-24": 53317,
+        "2024-25": 59566
+      }
+    },
+    {
+      "sr_no": 14,
+      "district_name": "Solapur",
+      "division": "Pune Division",
+      "real_gddp_crore": {
+        "2021-22": 72301,
+        "2022-23": 77886,
+        "2023-24": 85038,
+        "2024-25": 90703
+      }
+    },
+    {
+      "sr_no": 15,
+      "district_name": "Kolhapur",
+      "division": "Pune Division",
+      "real_gddp_crore": {
+        "2021-22": 71054,
+        "2022-23": 77888,
+        "2023-24": 85038,
+        "2024-25": 92723
+      }
+    },
+    {
+      "sr_no": 16,
+      "district_name": "Chhatrapati Sambhajinagar",
+      "division": "Chhatrapati Sambhajinagar Division",
+      "real_gddp_crore": {
+        "2021-22": 55923,
+        "2022-23": 61445,
+        "2023-24": 67759,
+        "2024-25": 73146
+      }
+    },
+    {
+      "sr_no": 17,
+      "district_name": "Jalna",
+      "division": "Chhatrapati Sambhajinagar Division",
+      "real_gddp_crore": {
+        "2021-22": 21352,
+        "2022-23": 24479,
+        "2023-24": 25851,
+        "2024-25": 27345
+      }
+    },
+    {
+      "sr_no": 18,
+      "district_name": "Parbhani",
+      "division": "Chhatrapati Sambhajinagar Division",
+      "real_gddp_crore": {
+        "2021-22": 20014,
+        "2022-23": 23232,
+        "2023-24": 24149,
+        "2024-25": 25227
+      }
+    },
+    {
+      "sr_no": 19,
+      "district_name": "Hingoli",
+      "division": "Chhatrapati Sambhajinagar Division",
+      "real_gddp_crore": {
+        "2021-22": 10751,
+        "2022-23": 11637,
+        "2023-24": 12110,
+        "2024-25": 13211
+      }
+    },
+    {
+      "sr_no": 20,
+      "district_name": "Beed",
+      "division": "Chhatrapati Sambhajinagar Division",
+      "real_gddp_crore": {
+        "2021-22": 26183,
+        "2022-23": 30905,
+        "2023-24": 33590,
+        "2024-25": 35691
+      }
+    },
+    {
+      "sr_no": 21,
+      "district_name": "Nanded",
+      "division": "Chhatrapati Sambhajinagar Division",
+      "real_gddp_crore": {
+        "2021-22": 36654,
+        "2022-23": 41216,
+        "2023-24": 45040,
+        "2024-25": 46317
+      }
+    },
+    {
+      "sr_no": 22,
+      "district_name": "Dharashiv",
+      "division": "Chhatrapati Sambhajinagar Division",
+      "real_gddp_crore": {
+        "2021-22": 19079,
+        "2022-23": 21126,
+        "2023-24": 22157,
+        "2024-25": 23852
+      }
+    },
+    {
+      "sr_no": 23,
+      "district_name": "Latur",
+      "division": "Chhatrapati Sambhajinagar Division",
+      "real_gddp_crore": {
+        "2021-22": 30564,
+        "2022-23": 32692,
+        "2023-24": 36118,
+        "2024-25": 39322
+      }
+    },
+    {
       "sr_no": 24,
       "district_name": "Buldhana",
       "division": "Amravati Division",
       "real_gddp_crore": {
+        "2021-22": 24128,
         "2022-23": 25045,
         "2023-24": 26351,
         "2024-25": 29827
@@ -44,6 +300,7 @@
       "district_name": "Akola",
       "division": "Amravati Division",
       "real_gddp_crore": {
+        "2021-22": 23225,
         "2022-23": 25582,
         "2023-24": 27509,
         "2024-25": 28968
@@ -54,8 +311,9 @@
       "district_name": "Washim",
       "division": "Amravati Division",
       "real_gddp_crore": {
+        "2021-22": 10433,
         "2022-23": 11167,
-        "2023-24": 11998,
+        "2023-24": 11988,
         "2024-25": 13851
       }
     },
@@ -64,6 +322,7 @@
       "district_name": "Amravati",
       "division": "Amravati Division",
       "real_gddp_crore": {
+        "2021-22": 35083,
         "2022-23": 37444,
         "2023-24": 42872,
         "2024-25": 45636
@@ -74,9 +333,10 @@
       "district_name": "Yavatmal",
       "division": "Amravati Division",
       "real_gddp_crore": {
+        "2021-22": 27370,
         "2022-23": 29282,
         "2023-24": 32785,
-        "2024-25": 35307
+        "2024-25": 35397
       }
     },
     {
@@ -84,6 +344,7 @@
       "district_name": "Wardha",
       "division": "Nagpur Division",
       "real_gddp_crore": {
+        "2021-22": 18805,
         "2022-23": 20399,
         "2023-24": 22216,
         "2024-25": 23841
@@ -94,6 +355,7 @@
       "district_name": "Nagpur",
       "division": "Nagpur Division",
       "real_gddp_crore": {
+        "2021-22": 102995,
         "2022-23": 114948,
         "2023-24": 125807,
         "2024-25": 134326
@@ -104,6 +366,7 @@
       "district_name": "Bhandara",
       "division": "Nagpur Division",
       "real_gddp_crore": {
+        "2021-22": 13958,
         "2022-23": 15614,
         "2023-24": 17145,
         "2024-25": 18222
@@ -114,6 +377,7 @@
       "district_name": "Gondia",
       "division": "Nagpur Division",
       "real_gddp_crore": {
+        "2021-22": 14890,
         "2022-23": 16814,
         "2023-24": 18291,
         "2024-25": 19324
@@ -124,6 +388,7 @@
       "district_name": "Chandrapur",
       "division": "Nagpur Division",
       "real_gddp_crore": {
+        "2021-22": 31588,
         "2022-23": 35394,
         "2023-24": 37963,
         "2024-25": 40832
@@ -134,10 +399,83 @@
       "district_name": "Gadchiroli",
       "division": "Nagpur Division",
       "real_gddp_crore": {
+        "2021-22": 9160,
         "2022-23": 9948,
         "2023-24": 11100,
         "2024-25": 11778
       }
     }
-  ]
+  ],
+  "division_totals": [
+    {
+      "division": "Konkan Division",
+      "real_gddp_crore": {
+        "2021-22": 794614,
+        "2022-23": 889370,
+        "2023-24": 973791,
+        "2024-25": 1043093
+      },
+      "record_type": "source_printed_division_subtotal"
+    },
+    {
+      "division": "Nashik Division",
+      "real_gddp_crore": {
+        "2021-22": 259433,
+        "2022-23": 287695,
+        "2023-24": 305507,
+        "2024-25": 331646
+      },
+      "record_type": "source_printed_division_subtotal"
+    },
+    {
+      "division": "Pune Division",
+      "real_gddp_crore": {
+        "2021-22": 472644,
+        "2022-23": 520603,
+        "2023-24": 568462,
+        "2024-25": 610507
+      },
+      "record_type": "source_printed_division_subtotal"
+    },
+    {
+      "division": "Chhatrapati Sambhajinagar Division",
+      "real_gddp_crore": {
+        "2021-22": 220520,
+        "2022-23": 246732,
+        "2023-24": 266774,
+        "2024-25": 284112
+      },
+      "record_type": "source_printed_division_subtotal"
+    },
+    {
+      "division": "Amravati Division",
+      "real_gddp_crore": {
+        "2021-22": 120239,
+        "2022-23": 128519,
+        "2023-24": 141504,
+        "2024-25": 153679
+      },
+      "record_type": "source_printed_division_subtotal"
+    },
+    {
+      "division": "Nagpur Division",
+      "real_gddp_crore": {
+        "2021-22": 191396,
+        "2022-23": 213118,
+        "2023-24": 232521,
+        "2024-25": 248323
+      },
+      "record_type": "source_printed_division_subtotal"
+    }
+  ],
+  "state_total": {
+    "real_gddp_crore": {
+      "2021-22": 2058846,
+      "2022-23": 2286037,
+      "2023-24": 2488559,
+      "2024-25": 2671360
+    },
+    "record_type": "calculated_sum_of_printed_division_subtotals",
+    "is_official_printed_state_total": false
+  }
 }
