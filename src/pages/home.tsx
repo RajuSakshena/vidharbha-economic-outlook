@@ -1364,7 +1364,6 @@ function Insights({ selected }: { selected: string }) {
   const est = useJSON("/data/via/1789033680295_maharashtra.json");
   const credit: any = useJSON("/data/via/district_wise_annual_credit_plan.json");
   const manu: any = useJSON("/data/via/sixth_economic_census_2013_maharashtra_table_4_6.json");
-  const mine: any = useJSON("/data/via/sixth_economic_census_2013_maharashtra_table_4_5_mining_quarrying_verified.json");
   const msme: any = useJSON("/data/via/uam_msme.json");
   const factory: any = useJSON("/data/via/factory_statistics_2012_maharashtra_district_factories_workers.json");
   const gddp: any = useJSON("/data/via/maharashtra_real_gddp_2022_23_to_2024_25.json");
@@ -1423,9 +1422,7 @@ function Insights({ selected }: { selected: string }) {
   const planShare = shareOf(credit, "total_plan", selected);
   const manuRows = pick(manu?.districts ?? [], "district_name", (r) => r.combined?.total);
   const manuHired = pick(manu?.districts ?? [], "district_name", (r) => r.combined?.with_at_least_one_hired_worker);
-  const mineRows = pick(mine?.districts ?? [], "district_name", (r) => r.combined?.total);
   const manuMh = Number(manu?.state_total?.combined?.total);
-  const mineMh = Number(mine?.state_total?.combined?.total);
   const msmeList: any[] = (msme?.data ?? []).filter((r: any) => normalize(r.StateName) === "maharashtra");
   const msmeRows = pick(msmeList, "DistrictName", (r) => r.TotalNoOfApplication);
   const msmeMh = total(msmeList.map((r) => Number(r.TotalNoOfApplication)));
@@ -1447,7 +1444,7 @@ function Insights({ selected }: { selected: string }) {
             <Donut rows={gRows} format={cr} />
           </Block>
         </InsightCard>
-        <InsightCard href="upi-statistics" title="UPI payments" tone="s5 teal" big={cr(val(upiLatest))} note={upiMonth ? `${who}, value in ${upiMonth} 2026` : "Loading UPI data…"}
+        <InsightCard href="upi-statistics" title="UPI payments" tone="s5 tint gold" big={cr(val(upiLatest))} note={upiMonth ? `${who}, value in ${upiMonth} 2026` : "Loading UPI data…"}
           facts={[[lead, rank(upiLatest)], ["Vidarbha in Maharashtra", pctOf(sumOf(upiLatest), mhValue)], ["Maharashtra in India", pctOf(mhValue, indiaValue)]]} inside={["India to district drill-down", "monthly trend"]}>
           <Block title="Maharashtra in India, Vidarbha in Maharashtra" point={upiLatest[0] ? `Highest contributor in Vidarbha: ${upiLatest[0].name}, ${cr(upiLatest[0].value)} (${pctOf(upiLatest[0].value, sumOf(upiLatest))}).` : ""}>
             <div className="in-two">
@@ -1478,13 +1475,13 @@ function Insights({ selected }: { selected: string }) {
             <Bars rows={e26} format={inr} selected={selected} />
           </Block>
         </InsightCard>
-        <InsightCard href="establishment-indicators?m=gva_per_establishment" title="GVA per establishment" tone="s7" big={selected ? short(val(gva)) : `${gva[0]?.name ?? "—"} leads`} note={selected || `${short(gva[0]?.value ?? 0)} per establishment, the highest in Vidarbha`}
+        <InsightCard href="establishment-indicators?m=gva_per_establishment" title="GVA per establishment" tone="s7 tint violet" big={selected ? short(val(gva)) : `${gva[0]?.name ?? "—"} leads`} note={selected || `${short(gva[0]?.value ?? 0)} per establishment, the highest in Vidarbha`}
           facts={[[lead, rank(gva)], ["Highest", short(gva[0]?.value ?? 0)], ["Lowest", gva[gva.length - 1]?.name ?? "—"]]} inside={["district contributions", "GVA indicators"]}>
           <Block title="GVA per establishment (₹), all 11 districts" point={`${leader(gva, short, selected)} Maharashtra district average: ${short(mhGva)}.`}>
             <Columns rows={gva} format={short} selected={selected} lollipop />
           </Block>
         </InsightCard>
-        <InsightCard href="factory-statistics" title="Factories" tone="s12 teal" big={numberFormat(val(fUnits))} note={`Working factories in ${who}, 2012`}
+        <InsightCard href="factory-statistics" title="Factories" tone="s12 tint rose" big={numberFormat(val(fUnits))} note={`Working factories in ${who}, 2012`}
          
           facts={[["Factory workers", compact(val(fWorkers))], ["Most workers", fWorkers[0]?.name ?? "—"], ["Most workers per factory", perFactory[0]?.name ?? "—"]]} inside={["factories by district", "workers by district"]}>
           <div className="in-two">
@@ -1496,7 +1493,7 @@ function Insights({ selected }: { selected: string }) {
             </Block>
           </div>
         </InsightCard>
-        <InsightCard href="credit-plan" title="Govt Credit Plan" tone="s7" big={cr(val(plan))} note={`${planShare.note} Plan year 2025–26.`}
+        <InsightCard href="credit-plan" title="Govt Credit Plan" tone="s7 tint maroon" big={cr(val(plan))} note={`${planShare.note} Plan year 2025–26.`}
           facts={[[lead, rank(plan)], ["Share of Maharashtra", planShare.value]]} inside={["sector mix", "crop lending", "priority vs NPS"]}>
           <Block title="Where the credit plan goes, by district" point={leader(plan, cr, selected)}>
             <Donut rows={plan} format={cr} pie />
@@ -1508,14 +1505,7 @@ function Insights({ selected }: { selected: string }) {
             <Bars rows={manuRows} format={short} selected={selected} />
           </Block>
         </InsightCard>
-        <InsightCard href="mining-quarrying" title="Mining and quarrying" tone="s5" big={compact(val(mineRows))} note={`${who} mining workers, Economic Census 2013`}
-          facts={[[lead, rank(mineRows)], ["Workers in Maharashtra", compact(mineMh || 0)]]} inside={["rural and urban split", "hired workers"]}>
-          <Block title={`${who} share of Maharashtra mining workers`} point={leader(mineRows, short, selected)}>
-            {mineMh > 0 && <Gauge pct={(val(mineRows) / mineMh) * 100} />}
-            <Bars rows={mineRows} format={short} selected={selected} />
-          </Block>
-        </InsightCard>
-        <InsightCard href="uam-msme" title="MSME registrations" tone="s7" big={compact(val(msmeRows))} note={`${who}: ${pctOf(val(msmeRows), msmeMh)} of Maharashtra's Udyog Aadhaar applications`}
+        <InsightCard href="uam-msme" title="MSME registrations" tone="s12" big={compact(val(msmeRows))} note={`${who}: ${pctOf(val(msmeRows), msmeMh)} of Maharashtra's Udyog Aadhaar applications`}
           facts={[[lead, rank(msmeRows)], ["Micro share", pctOf(sizes[0].value, val(msmeRows))]]} inside={["enterprise size", "district comparison"]}>
           <div className="in-two">
             <Block title="Registrations by district" point={leader(msmeRows, short, selected)}>
@@ -1536,6 +1526,16 @@ const HERO_CSS = `
 .in-card{--a:light-dark(#2346c7,#6180ef);grid-column:span 6;display:flex;flex-direction:column;gap:14px;padding:22px;min-width:0;border-radius:24px;border:1px solid light-dark(#fff,#2a3449);background:linear-gradient(160deg,light-dark(#fff,#171d29),light-dark(#f3f6f1,#202839));color:light-dark(#16181c,#eef2f8)}
 .in-card.s7{grid-column:span 7}.in-card.s5{grid-column:span 5}.in-card.s12{grid-column:1/-1}
 .in-card.teal{--a:light-dark(#0f8b7c,#61efde)}.in-card.amber{--a:light-dark(#b7791f,#efb561)}.in-card.dark{--a:#8db3ff;background:light-dark(#14233d,#1b2a4d);border-color:light-dark(#14233d,#4a5874);color:#f4f7fb}
+.in-card.gold{--a:light-dark(#a87b00,#f5c542)}
+.in-card.violet{--a:light-dark(#8b2fc9,#cf8bff)}
+.in-card.rose{--a:light-dark(#c92a5e,#ff7ba3)}
+.in-card.maroon{--a:light-dark(#8b0f14,#e5565b)}
+.in-card.sage{--a:light-dark(#5f7f56,#a9c99a)}
+.in-card.tint{background:linear-gradient(160deg,color-mix(in srgb,var(--a) 7%,light-dark(#fff,#171d29)),color-mix(in srgb,var(--a) 17%,light-dark(#fff,#171d29)));border-color:color-mix(in srgb,var(--a) 45%,transparent)}
+.in-card.tint .in-go{color:light-dark(#fff,#0b1020)}
+.in-card.rose .ch-cols .on i{background:currentColor}
+.in-card .ch-area.ch-line{flex:1;max-height:none;min-height:240px}
+.ch-line text{fill:currentColor;font-size:11px}.ch-line .on text{font-weight:800}
 .in-card header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .in-card h3{margin:0;font-size:17px}
 .in-big{display:block;font:800 38px/1.05 "Bricolage Grotesque",sans-serif;color:var(--a)}
@@ -1614,6 +1614,24 @@ const HERO_CSS = `
 @keyframes flip-in { from { transform:translateY(1.2em); } }
 @keyframes flip-out { to { transform:translateY(-1.2em); } }
 @media (max-width:899px) { #root .hm h1 { font-size:clamp(33px,11.6vw,75px); line-height:.9; } }
+/* premium cards, one typeface */
+:root{--canvas:light-dark(#f4f5f8,#0e121a);--soft:light-dark(#eef1f8,#202839);background:var(--canvas)}
+.hm,.hm *,.hm svg text{font-family:"Bricolage Grotesque",sans-serif!important}
+.in-grid{gap:20px}
+.in-grid .in-card{--a:light-dark(#2b4593,#8ea6f0);position:relative;overflow:hidden;gap:12px;padding:24px;border-radius:22px;background:light-dark(#fff,#171d29);border:1px solid light-dark(#14213d12,#ffffff14);box-shadow:0 1px 2px #14213d0a,0 18px 40px -26px #14213d66;transition:transform .25s,box-shadow .25s}
+.in-grid .in-card::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#14213d,#2b4593 55%,#e8710a)}
+.in-grid .in-card:hover{transform:translateY(-4px);box-shadow:0 2px 6px #14213d12,0 30px 50px -26px #14213d80}
+.in-grid .in-card h3{font-size:17px}
+.in-grid .in-big{font-size:36px;letter-spacing:-.02em;color:light-dark(#14213d,#eef2f8)}
+.in-grid .in-go{background:light-dark(#14213d,#eef2f8);color:light-dark(#fff,#14213d)}
+.in-grid .in-card p{font-size:13px}
+.in-grid .in-card p.in-point{border:0;border-radius:12px;padding:9px 13px;background:light-dark(#f3f5fb,#202839);font-weight:500}
+.in-grid .in-card dl div{background:none;border-radius:0;border-left:2px solid light-dark(#e3e7f2,#2a3449)}
+.in-grid .ch-bars:not(:has(.on))>div:first-child b,.in-grid .ch-bars .on b,.in-grid .ch-cols .on i{background:light-dark(#e8710a,#ff9a3d)}
+/* same look as the hero heading */
+.hm .in-card, .hm .in-card * { font-family: "Bricolage Grotesque", sans-serif !important; }
+.hm .in-card h3, .hm .in-card h4, .hm .in-card .in-big, .hm .in-card dd { font-weight: 800; letter-spacing: -0.02em; }
+.hm .in-card h3 { font-size: 20px; }
 `;
 
 export default function Home() {
