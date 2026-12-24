@@ -26,7 +26,7 @@ const GROUPS = [
 ];
 
 const CSS = `
-.nb{position:sticky;top:0;z-index:50;min-height:62px;display:flex;align-items:center;gap:20px;padding:0 max(16px,calc((100vw - 1380px)/2));background:light-dark(#e5eae2,#0e121a);color:light-dark(#16181c,#eef2f8);border-bottom:1px solid light-dark(#16181c,#4a5874)}
+.nb{position:sticky;top:0;z-index:50;min-height:62px;display:flex;align-items:center;gap:20px;padding:0 max(16px,calc((100vw - 1380px)/2));background:light-dark(#f4f5f8,#0e121a);color:light-dark(#16181c,#eef2f8);border-bottom:1px solid light-dark(#16181c,#4a5874)}
 .nb a{color:inherit;text-decoration:none;white-space:nowrap}
 .nb-brand{font-family:"Bricolage Grotesque",sans-serif;display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px;line-height:1.25}
 .nb-brand small{display:block;font-weight:500;font-size:11px;color:light-dark(#4c535c,#b8c4d8)}
@@ -49,6 +49,10 @@ const CSS = `
 .nb-menu a:hover .nb-icon,.nb-menu a[aria-current] .nb-icon{background:light-dark(#2346c7,#7d96f2);stroke:light-dark(#fff,#2a3449)}
 .nb-text{display:block;font-size:14.5px;font-weight:700;line-height:1.3}
 .nb-text small{display:block;white-space:normal;font-size:11.5px;font-weight:400;color:light-dark(#5b636c,#b8c4d8)}
+.nb-menu.green .nb-intro{background:linear-gradient(155deg,#1f7a45,#0d3b22)}
+.nb-menu.green a:hover,.nb-menu.green a[aria-current]{background:light-dark(#e3f4e8,#15301f)}
+.nb-menu.green .nb-icon{stroke:light-dark(#1f7a45,#6fd695)}
+.nb-menu.green a:hover .nb-icon,.nb-menu.green a[aria-current] .nb-icon{background:#1f7a45;stroke:#fff}
 @keyframes nb-in{from{opacity:0;transform:translateY(-6px)}}
 @media(prefers-reduced-motion:reduce){.nb-menu{animation:none}.nb-item .nb-caret{transition:none}}
 .nb-toggle{display:none;margin-left:auto;background:none;border:1px solid light-dark(#16181c,#4a5874);color:light-dark(#16181c,#eef2f8);border-radius:8px;padding:6px 12px;cursor:pointer}
@@ -56,10 +60,10 @@ const CSS = `
 .nb-theme svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:900px){
 .nb-theme{margin-left:auto}
-.nb .nb-toggle{margin-left:0}
+.nb .nb-toggle{margin-left:0;order:1}
 .nb{gap:10px}
 .nb-toggle{display:block}
-.nb-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;max-height:calc(100vh - 62px);overflow-y:auto;background:light-dark(#e5eae2,#0e121a);border-bottom:1px solid light-dark(#16181c,#4a5874);padding:10px 16px}
+.nb-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;max-height:calc(100vh - 62px);overflow-y:auto;background:light-dark(#f4f5f8,#0e121a);border-bottom:1px solid light-dark(#16181c,#4a5874);padding:10px 16px}
 .nb-links.open{display:flex}
 .nb-item{display:block;width:100%;text-align:left}
 .nb-menu{position:static;width:auto;grid-template-columns:1fr;margin:2px 0 8px;box-shadow:none}
@@ -119,11 +123,6 @@ export default function Navbar({ current }: { current: string }) {
           <small>by Bharatnomy</small>
         </span>
       </a>
-      <button type="button" className="nb-theme" title={dark ? "Light mode" : "Dark mode"} aria-label={dark ? "Light mode" : "Dark mode"} onClick={toggleTheme}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d={dark ? "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" : "M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"} />
-        </svg>
-      </button>
       <button type="button" className="nb-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? "Close" : "Menu"}
       </button>
@@ -145,7 +144,7 @@ export default function Navbar({ current }: { current: string }) {
                 {group.label}
                 <span className="nb-caret" aria-hidden="true" />
               </button>
-              <div className="nb-menu" hidden={!expanded}>
+              <div className={group.label === "Enterprises" ? "nb-menu green" : "nb-menu"} hidden={!expanded}>
                 <div className="nb-intro"><b>{group.label}</b><p>{group.blurb}</p><span>{group.links.length} dashboards</span></div>
                 <div className="nb-list">
                 {group.links.map(([slug, label, description, icon]) => (
@@ -165,6 +164,11 @@ export default function Navbar({ current }: { current: string }) {
           );
         })}
       </div>
+      <button type="button" className="nb-theme" title={dark ? "Light mode" : "Dark mode"} aria-label={dark ? "Light mode" : "Dark mode"} onClick={toggleTheme}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d={dark ? "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" : "M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"} />
+        </svg>
+      </button>
     </nav>
   );
 }
